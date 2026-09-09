@@ -2066,8 +2066,8 @@ assessment lands. Dependency chain: **FEAT-032** (engine) ← **FEAT-033**
   **droppable** if cost/benefit says so.
 
 ### FEAT-069 — AT-Proto bridge account: link an external `did:plc` and cross-post (PDS alternative)
-- **Type:** feature · **Status:** ready · **Priority:** P3 · **Size:** M
-- **Owner-role:** unassigned · **Blocked-by:** —
+- **Type:** feature · **Status:** in-sprint (`sprints/active/sprint-2026-15.md`) · **Priority:** P3 · **Size:** M
+- **Owner-role:** sr-developer · **Blocked-by:** —
 - **Legacy:** supersedes FEAT-036 for this cycle (`sprints/assessments/FEAT-036.md` §4)
 - **Cost/Benefit:** done — **BUILD THIS INSTEAD OF FEAT-036.** ~90% cheaper and captures most of the
   realistic user-visible value. **Both halves already exist in the tree:**
@@ -8347,8 +8347,8 @@ FEAT.)*
   Route to sr-developer (deploy-sensitive).
 
 ### TASK-040 — Streaming file retrieval in FileVault storage (`retrieveToFile` / streaming accessor)
-- **Type:** task · **Status:** ready · **Priority:** P2 · **Size:** S/M
-- **Owner-role:** unassigned · **Blocked-by:** —
+- **Type:** task · **Status:** in-sprint (`sprints/active/sprint-2026-15.md`) · **Priority:** P2 · **Size:** S/M
+- **Owner-role:** sr-developer · **Blocked-by:** —
 - **Legacy:** hard prereq of FEAT-073 · relates to FEAT-031 (FileVault chokepoint)
 - **Description:** Per **ADR-0005 §4 finding 5 / Required-change 6** (`docs/adr/0005-cortex-backend-failover-and-video-moderation.md`).
   `services/filevault/src/storage/backends/disk.js` `retrieve()` is `fs.readFile()` — it returns a whole

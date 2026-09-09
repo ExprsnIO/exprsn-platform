@@ -985,6 +985,10 @@ not in the gateway. Provision identity with `npm run atproto:provision`.
 | POST | /atproto/users/:userId/dids/challenge | — | owner or admin | issue a proof-of-control challenge token |
 | POST | /atproto/users/:userId/dids/verify | `method`∈web/plc | owner or admin | verify control (well-known file for web, profile desc for plc) |
 | DELETE | /atproto/users/:userId/dids/:method | `method`∈web/plc | owner or admin | unlink a DID |
+| GET | /atproto/users/:userId/pds-account | — | owner or admin | FEAT-069: linked-PDS status (`{ linked, pdsUrl, identifier }`; never the credential) |
+| PUT | /atproto/users/:userId/pds-account | `pdsUrl`, `identifier`, `appPassword` | owner or admin | FEAT-069: requires a VERIFIED did:plc first; logs into the PDS to validate the credential and cross-check its `did` against the verified did:plc, then stores the credential in **Vault** (never in an atproto table) |
+| DELETE | /atproto/users/:userId/pds-account | — | owner or admin | FEAT-069: unlink — revokes the Vault-stored credential |
+| POST | /atproto/users/:userId/crosspost | `postId` | owner or admin | FEAT-069: cross-post an owned, public, non-group timeline post to the linked external PDS via `pdsClient.js`, gated on `moderateContent` (fail-closed) — see Things to note |
 | POST | /atproto/labels/verify | `src`, `sig`, label fields | none | INGEST: resolve issuer DID + verify signature (pure read) |
 | POST | /atproto/labels | `uri`, `val`, `neg?`, `cid?` | **adminGuard**: platform-admin CA bearer **or** `X-Service-Token` | OUTGEST: manually sign+emit a label (operator action) |
 | POST | /atproto/labels/negate | `uri`, `reason?` | **adminGuard** | retract all our labels for a URI (queued to the worker) |
@@ -1022,6 +1026,46 @@ not in the gateway. Provision identity with `npm run atproto:provision`.
   (`isPlatformAdmin(req.tokenData.email)`, PLATFORM_ADMIN_EMAILS) **or** the
   service token. The admin console's AT-Protocol view drives these (Apply label,
   Negate, Hide) using the operator's bearer.
+- **FEAT-069 — account link + cross-post (PDS alternative to FEAT-036)**: lets a
+  user link their own external Bluesky/`did:plc` account and cross-post Exprsn
+  timeline content to it. Exprsn never hosts a repo for this — no MST, no
+  blockstore, no outbound firehose; `pdsClient.js` talks to the user's OWN PDS.
+  - Two-step link: (1) the existing `/dids` challenge/verify flow
+    (`src/identity/proofOfControl.js`) proves control of the `did:plc` with no
+    secret involved; (2) `/pds-account` separately stores the session
+    credential (identifier + app password) needed to actually POST as that
+    identity — gated on step 1 already being verified, and cross-checked at
+    link time (the PDS login's `did` must equal the verified `did:plc`) and
+    again at every crosspost (`crosspostService.js`).
+  - **Vault-backed secret**: the credential lives at Vault path
+    `/atproto/pds-credential/<userId>` via `services/vault/src/services/
+    secretService.js`, called **in-process** (the same seam
+    `src/ingest/moderationBridge.js` already uses for moderator — no HTTP hop,
+    no ad hoc secret storage). Never logged; `pdsCredentialStore.js`'s
+    `status()` never decrypts the value.
+  - **CA-revocation cutoff (AC3)**: `/pds-account` and `/crosspost` share the
+    same `ownerOrAdmin` guard as `/dids` (`src/routes/authGuard.js`), which
+    validates a FRESH CA bearer against the CA on every single request (no
+    local caching) — a revoked CA token 401s immediately, stopping
+    cross-posting without a new revocation channel.
+  - **Moderation gate (AC4)**: `crosspostService.js` calls the platform's
+    shared `moderationService.moderateContent()` in-process
+    (`sourceService: 'atproto', contentType: 'crosspost'` — a dedupe key
+    distinct from timeline's own `('timeline','post',postId)` moderation)
+    before ever calling the PDS. **Fail-closed**: unlike timeline's own
+    fail-open text posture (ADR 0004 §5b — that content never leaves the
+    platform), a moderation engine error (e.g. no AI provider configured)
+    BLOCKS the crosspost instead of letting it through.
+  - Only **public**, non-deleted, non-group-scoped, self-owned posts are
+    crosspostable — a followers-only/private/group post is refused
+    (`not_public` / `not_crosspostable`) rather than leaked onto the public
+    federated network.
+  - No new persisted crosspost-tracking state was added (per-schema isolation:
+    atproto reads timeline's `Post` model in-process, read-only, the same
+    pattern `services/live/src/services/roomFileCapabilityAdapter.js` uses to
+    read filevault's `File` model — it never writes another module's tables).
+    The response returns `{ uri, cid, did, rkey }`; idempotency/history
+    tracking is a follow-up, not in this slice.
 
 
 

@@ -2070,8 +2070,8 @@ assessment lands. Dependency chain: **FEAT-032** (engine) ← **FEAT-033**
   **droppable** if cost/benefit says so.
 
 ### FEAT-069 — AT-Proto bridge account: link an external `did:plc` and cross-post (PDS alternative)
-- **Type:** feature · **Status:** ready · **Priority:** P3 · **Size:** M
-- **Owner-role:** unassigned · **Blocked-by:** —
+- **Type:** feature · **Status:** in-sprint (`sprints/active/sprint-2026-15.md`) · **Priority:** P3 · **Size:** M
+- **Owner-role:** sr-developer · **Blocked-by:** —
 - **Legacy:** supersedes FEAT-036 for this cycle (`sprints/assessments/FEAT-036.md` §4)
 - **Cost/Benefit:** done — **BUILD THIS INSTEAD OF FEAT-036.** ~90% cheaper and captures most of the
   realistic user-visible value. **Both halves already exist in the tree:**
@@ -8486,8 +8486,8 @@ FEAT.)*
   Route to sr-developer (deploy-sensitive).
 
 ### TASK-040 — Streaming file retrieval in FileVault storage (`retrieveToFile` / streaming accessor)
-- **Type:** task · **Status:** ready · **Priority:** P2 · **Size:** S/M
-- **Owner-role:** unassigned · **Blocked-by:** —
+- **Type:** task · **Status:** in-review (branch `task-040-filevault-streaming`) · **Priority:** P2 · **Size:** S/M
+- **Owner-role:** sr-developer · **Blocked-by:** —
 - **Legacy:** hard prereq of FEAT-073 · relates to FEAT-031 (FileVault chokepoint)
 - **Description:** Per **ADR-0005 §4 finding 5 / Required-change 6** (`docs/adr/0005-cortex-backend-failover-and-video-moderation.md`).
   `services/filevault/src/storage/backends/disk.js` `retrieve()` is `fs.readFile()` — it returns a whole
@@ -8508,6 +8508,41 @@ FEAT.)*
   interface contract changes for other consumers). **systems-architect** flagged this as the OOM guard the
   video lane depends on. Cross-link: **ADR-0005** (`docs/adr/0005-cortex-backend-failover-and-video-moderation.md`)
   §4 finding 5, Required-change 6. **Hard prereq of FEAT-073** (and FEAT-074). Route to sr-developer (S/M).
+- **2026-09-09 (sr-developer, verification pass):** On picking this up, found the acceptance criteria
+  **already fully satisfied on `main`** — landed as part of commit `899537c`/`29a47a5`
+  ("feat(cortex): Ollama failover backend + FileVault video moderation (FEAT-072/073)", 2026-07-15), which
+  explicitly credits "TASK-040 — streaming retrieveToFile on all FileVault storage backends" in its own
+  message. This backlog entry was evidently never flipped to `done` at the time, and a later planning pass
+  re-opened it into sprint-2026-15 without noticing prior art. Verified rather than re-implemented:
+  - `retrieveToFile(key, destPath)` exists on **all three** currently-configured backends —
+    `services/filevault/src/storage/backends/disk.js:118-155` (stream-pipe with a path-traversal guard on
+    the resolved key), `s3.js:138-171` (`getObject().createReadStream()`, never `.promise()`), and
+    `ipfs.js:126-161` (axios `responseType: 'stream'`, never `arraybuffer`) — plus the
+    `StorageManager.retrieveToFile()` façade at `services/filevault/src/storage/index.js:149-157` that
+    dispatches to whichever backend is selected and throws a clear error if a backend doesn't implement it.
+  - `retrieve()` is untouched on all three backends — same signature, same whole-Buffer return, still the
+    path every existing small-object caller uses (`services/filevault/src/worker.js:71` image-moderation,
+    `services/filevault/src/services/fileService.js:162,192,270`, `thumbnailService.js:355`) — no regression.
+  - Test coverage already exists and passes: `services/filevault/tests/unit/retrieveToFile.test.js` (7
+    tests) — an 8 MB disk round-trip asserted byte-for-byte via SHA-256 (proving stream, not buffer, since
+    it never touches `fs.readFile`), a path-traversal rejection, a destPath-required guard, a "retrieve()
+    still returns a Buffer" regression check, an S3 test whose fake SDK **throws if `.promise()` is called**
+    (so the test itself fails if anyone regresses back to whole-buffer), and two `StorageManager` dispatch
+    tests.
+  - The "video lane must never call `retrieve()`" condition is also already met and enforced in the field:
+    `src/workers/videoModeration/pipeline.js:220` calls `storage.retrieveToFile(...)` (comment at line 211
+    spells out why), and a repo-wide grep for `storage.retrieve(`/`storageManager.retrieve(` turns up no
+    video call site — the only other callers are the image-moderation worker and file/thumbnail download
+    services, all small-object, all correctly still on `retrieve()`.
+  - Full verification run (this pass): `cd services/filevault && npx jest` → **17 suites / 187 tests
+    passed** (incl. `retrieveToFile.test.js`); `npx eslint services/filevault/src/storage
+    services/filevault/tests/unit/retrieveToFile.test.js src/workers/videoModeration` → **0 errors** (1
+    pre-existing unrelated warning, `storage/index.js:86` unused `fileSize` destructure). No model/schema
+    touched, so `db:check` is not applicable to this ticket.
+  - No code changes made — moved straight to `in-review` for QA to confirm against the acceptance criteria
+    on the current `main`-derived code (nothing on this branch differs from `main` except this ticket's own
+    bookkeeping). If QA wants a diff to review, the reviewable unit is commit `899537c`/`29a47a5` on `main`,
+    not anything new on this branch.
 
 ### TASK-041 — `worker:live` writes recording completion signal (path, size, duration, `status: 'ready'`) + enqueues moderation
 - **Type:** task · **Status:** done · **Priority:** P3 · **Size:** M

@@ -119,6 +119,12 @@
         title: 'Runbook: Calendar & Contacts Subscriptions',
         description: 'How to subscribe a Nexus group calendar and contacts in macOS/iOS/Google Calendar/Thunderbird via the read-only .ics/.vcf URLs.',
         path: 'docs/runbooks/calendar-contacts-subscriptions.md'
+      },
+      {
+        id: 'runbook-admin-console',
+        title: 'Runbook: Platform Manager (Tk admin console)',
+        description: 'The IIS-style Tcl/Tk console: start/stop/restart the gateway, workers and Docker services, edit .env, module flags, health, certs, database tasks and logs.',
+        path: 'docs/runbooks/admin-console.md'
       }
     ],
 

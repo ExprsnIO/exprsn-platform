@@ -21,6 +21,7 @@ and served by the nginx edge container — never by an Express module.
 npm install            # also resolves @exprsn/shared via file:./shared
 npm run gen:certs      # dev self-signed cert (required for the HTTPS edge)
 npm run setup          # interactive TUI that builds/edits .env  (or: cp .env.example .env)
+npm run admin          # Tcl/Tk admin GUI (IIS-style): start/stop/restart + config — docs/runbooks/admin-console.md
 npm run infra:up       # Postgres + Redis + the other backing containers
 npm run db:bootstrap   # create db `exprsn` + one Postgres schema per module
 npm run db:migrate     # sync each module's models into its schema

@@ -9103,6 +9103,32 @@ FEAT.)*
   prescribed change was applied verbatim (`08c4a51`) and re-tested (16/16);
   QA behavior-PASS + sr approval on the amended diff → **done**.
 
+### TASK-082 — Tcl/Tk administration console (IIS Manager-style)
+- **Type:** task · **Status:** in-review · **Priority:** P2 · **Size:** M
+- **Owner-role:** sr-developer · **Blocked-by:** —
+- **Legacy:** —
+- **Description:** A desktop admin GUI (`npm run admin`, `scripts/admin-console/`) modelled
+  on IIS Manager — Connections tree / Features View / Actions pane — for operating a
+  local or single-host platform: start/stop/restart the gateway, each `worker:*`, and
+  every compose service; edit `.env` against a schema derived from `.env.example`;
+  toggle flag-gated modules; view health, certificates, database tasks and logs.
+  Runbook: `docs/runbooks/admin-console.md`.
+- **Acceptance criteria:**
+  - Gateway and every `worker:*` alias can be started, stopped (SIGTERM → 15s → confirm
+    SIGKILL) and restarted; processes run detached with pid + log under `.run/`.
+  - Processes started outside the console are detected and shown as external.
+  - Compose services can be started/stopped/restarted; a hung Docker daemon never
+    freezes the UI (all Docker calls time out).
+  - Configuration Editor covers every key in `.env.example`, writes only changed keys
+    in place with a timestamped backup, validates, and refuses `CORTEX_ASYNC_ROLE`.
+  - `npm run admin:test` passes headless (parser/writer, process lifecycle incl. a real
+    HTTPS stand-in gateway start → listener → /health → stop).
+- **Notes:** Built on worktree branch `task-082-tk-admin-console` (2026-10-02). Verified:
+  30/30 tests; every page captured rendering against the main checkout. **Not yet
+  verified:** a real gateway boot from the console — Docker was hung that session, so
+  Postgres/Redis were unreachable. Requires Tk 8.6+ (Tk 9 for icons) + tcllib; macOS
+  `/usr/bin/wish` (8.5) is unusable. No server-side changes.
+
 ## Spikes
 
 File time-boxed research here (e.g. spinning `TASK-007` load findings into a

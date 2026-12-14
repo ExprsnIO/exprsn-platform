@@ -2070,7 +2070,7 @@ assessment lands. Dependency chain: **FEAT-032** (engine) ← **FEAT-033**
   **droppable** if cost/benefit says so.
 
 ### FEAT-069 — AT-Proto bridge account: link an external `did:plc` and cross-post (PDS alternative)
-- **Type:** feature · **Status:** in-sprint (`sprints/active/sprint-2026-15.md`) · **Priority:** P3 · **Size:** M
+- **Type:** feature · **Status:** in-review (`sprints/active/sprint-2026-15.md`) · **Priority:** P3 · **Size:** M
 - **Owner-role:** sr-developer · **Blocked-by:** —
 - **Legacy:** supersedes FEAT-036 for this cycle (`sprints/assessments/FEAT-036.md` §4)
 - **Cost/Benefit:** done — **BUILD THIS INSTEAD OF FEAT-036.** ~90% cheaper and captures most of the
@@ -2095,6 +2095,39 @@ assessment lands. Dependency chain: **FEAT-032** (engine) ← **FEAT-033**
   (scoped tokens) and FEAT-055 (the same secret-handling constraint). If real demand for
   platform-*hosted* AT-Proto identities appears after this ships, revisit FEAT-036 — with this as the
   evidence that anyone wants it.
+- **Verification trail (2027-01-13, sr-developer):** checked `main`/this branch's base for prior art
+  before building — `git log --oneline --all | grep -i "feat-069\|crosspost"` and a repo-wide
+  `crosspost`/`pdsClient`/vault-usage grep turned up **nothing**: `pdsClient.js` was only ever wired to
+  `src/labeler/identityService.js` (the labeler's OWN PDS account for did:plc labeler provisioning), no
+  route/service used Vault from another module, and `API_SURFACE.md`'s atproto section listed only the
+  pre-existing `/dids` link/challenge/verify/unlink routes. So AC1 was genuinely already satisfied
+  (`services/atproto/src/identity/userDidService.js` `link/issueChallenge/verifyControl/unlink` +
+  `proofOfControl.js`, routes in `routes/userDids.js`) but **AC2–AC5 were not built** — confirmed built
+  this pass:
+  - AC1 (unchanged, reused as-is): `services/atproto/src/identity/userDidService.js`,
+    `services/atproto/src/identity/proofOfControl.js`, `services/atproto/src/routes/userDids.js`.
+  - AC2/AC5: new `services/atproto/src/identity/crosspostService.js` (gate + `pdsClient.js` publish) +
+    new `services/atproto/src/identity/pdsCredentialStore.js` (Vault-backed, calls
+    `services/vault/src/services/secretService.js` in-process — the same seam
+    `src/ingest/moderationBridge.js` uses for moderator) + new routes
+    `services/atproto/src/routes/pdsAccount.js` (`PUT/GET/DELETE /atproto/users/:userId/pds-account`) and
+    `services/atproto/src/routes/crosspost.js` (`POST /atproto/users/:userId/crosspost`), wired in
+    `services/atproto/src/index.js`.
+  - AC3: new shared `services/atproto/src/routes/authGuard.js` (extracted from `routes/userDids.js`, now
+    reused by all three per-user routers) — every request re-validates a fresh CA bearer against the CA
+    with no local caching, so a revoked token 401s before crosspostService runs; no new revocation
+    channel invented.
+  - AC4: `crosspostService.js`'s `assertModerationClears()` calls
+    `services/moderator/services/moderationService.js`'s `moderateContent()` in-process
+    (`sourceService:'atproto', contentType:'crosspost'`), fail-closed on any engine error.
+  - Tests: `services/atproto/tests/pdsCredentialStore.test.js` (9 tests) +
+    `services/atproto/tests/crosspostService.test.js` (16 tests), all passing; full module suite
+    `cd services/atproto && npm test` → 14 suites / 117 tests passed. `npx eslint` clean on every new/
+    changed file; root `npm run lint` shows the same pre-existing 7501-problem baseline from the
+    `src/exprsn-*`/`src/shared` dead merge trees (CLAUDE.md "Merge leftover foreign trees"), zero of them
+    under `services/atproto/`. No model/migration changes were made (atproto reads timeline's `Post`
+    model read-only, in-process — the `live`→`filevault` `File`-model-read precedent — never writes it),
+    so `db:check` was not required.
 
 ### FEAT-042 — Herald: full notification delivery channels (parent epic)
 - **Type:** feature (epic) · **Status:** backlog · **Priority:** P2 · **Size:** L

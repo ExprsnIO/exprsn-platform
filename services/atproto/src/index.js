@@ -26,6 +26,8 @@ const models = require('../models');
 const labelService = require('./labeler/labelService');
 const { createOpsRouter } = require('./routes/ops');
 const { createUserDidsRouter } = require('./routes/userDids');
+const { createPdsAccountRouter } = require('./routes/pdsAccount');
+const { createCrosspostRouter } = require('./routes/crosspost');
 const { createWellKnownRouter } = require('./wellknown');
 const { createQueryLabelsRouter } = require('./xrpc/queryLabels');
 const { createResolveDidRouter } = require('./xrpc/resolveDid');
@@ -38,6 +40,8 @@ app.use(helmet());
 app.use(express.json({ limit: '1mb' }));
 app.use('/', createOpsRouter(models));
 app.use('/', createUserDidsRouter(models));
+app.use('/', createPdsAccountRouter(models));
+app.use('/', createCrosspostRouter(models));
 
 // ── Root app (mounted at '/') for AT-Protocol well-known + xrpc HTTP ──────
 const rootApp = express();

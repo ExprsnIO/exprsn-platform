@@ -178,7 +178,7 @@ async function crosspost(models, userId, postId) {
   const post = await loadCrosspostablePost(userId, postId);
   await assertModerationClears(userId, post);
 
-  const pds = new PdsClient({ url: credential.pdsUrl });
+  const pds = new PdsClient({ url: credential.pdsUrl, untrusted: true });
   let session;
   try {
     session = await pds.login(credential.identifier, credential.appPassword);

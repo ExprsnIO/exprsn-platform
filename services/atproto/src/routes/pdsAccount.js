@@ -62,7 +62,7 @@ function createPdsAccountRouter(models) {
 
       let session;
       try {
-        const pds = new PdsClient({ url: pdsUrl });
+        const pds = new PdsClient({ url: pdsUrl, untrusted: true });
         session = await pds.login(identifier, appPassword);
       } catch (_err) {
         // Never echo the upstream PDS error verbatim — it could embed the

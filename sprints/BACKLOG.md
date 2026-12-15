@@ -2128,6 +2128,16 @@ assessment lands. Dependency chain: **FEAT-032** (engine) ← **FEAT-033**
     under `services/atproto/`. No model/migration changes were made (atproto reads timeline's `Post`
     model read-only, in-process — the `live`→`filevault` `File`-model-read precedent — never writes it),
     so `db:check` was not required.
+- **Security fix at merge (2026-12-15):** found while merging this branch to `main`. The
+  user-supplied `pdsUrl` (`PUT /atproto/users/:userId/pds-account`, then every cross-post) was fetched
+  by `pdsClient.js` with plain `fetch`. Any signed-in user with a verified did:plc could make the
+  server send requests to internal addresses (SSRF: cloud metadata, `localhost:8443`, Docker-network
+  services) and follow redirects. Fixed by adding an `untrusted` mode to `PdsClient` that both FEAT-069
+  callers now use: https only, host must resolve only to public addresses (via `safeFetch.js`'s
+  `assertPublicHost`, re-checked on every request), redirects never followed, 10 s timeout. The
+  labeler's operator-configured PDS keeps the trusted default. 11 new tests in `tests/pdsClient.test.js`
+  plus a crosspost assertion; atproto suite 14 suites / 127 tests green. QA should include an SSRF
+  probe (`pdsUrl` = `https://169.254.169.254`, `https://localhost:8443`) in the FEAT-069 verdict.
 
 ### FEAT-042 — Herald: full notification delivery channels (parent epic)
 - **Type:** feature (epic) · **Status:** backlog · **Priority:** P2 · **Size:** L

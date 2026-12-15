@@ -90,4 +90,56 @@ describe('PdsClient', () => {
     expect(pds.maxBodyBytes).toBe(config.limits.pdsMaxBodyBytes);
     expect(config.limits.pdsMaxBodyBytes).toBeGreaterThan(0);
   });
+
+  describe('untrusted mode (user-supplied PDS URL, FEAT-069)', () => {
+    test.each([
+      ['https://169.254.169.254', /blocked_ip/],
+      ['https://10.0.0.5:8443', /blocked_ip/],
+      ['https://127.0.0.1', /blocked_ip/],
+      ['https://[::1]', /blocked_ip/],
+      ['https://localhost:8443', /blocked_host/],
+      ['https://vault.internal', /blocked_host/],
+      ['http://8.8.8.8', /blocked_scheme/],
+    ])('refuses %s without issuing a request', async (url, err) => {
+      const fetchImpl = jest.fn();
+      const pds = new PdsClient({ url, fetchImpl, untrusted: true });
+      await expect(pds.login('me', 'pw')).rejects.toThrow(err);
+      expect(fetchImpl).not.toHaveBeenCalled();
+    });
+
+    test('a public host is fetched without following redirects and with a timeout', async () => {
+      let seen;
+      const pds = new PdsClient({
+        url: 'https://8.8.8.8',
+        untrusted: true,
+        fetchImpl: mockFetch((url, opts) => {
+          seen = opts;
+          return { json: { did: 'did:plc:abc', accessJwt: 'jwt' } };
+        }),
+      });
+      await pds.login('me', 'pw');
+      expect(seen.redirect).toBe('manual');
+      expect(seen.signal).toBeDefined();
+    });
+
+    test('a redirect response is treated as a failure, not followed', async () => {
+      const fetchImpl = jest.fn(mockFetch(() => ({ status: 302, json: {} })));
+      const pds = new PdsClient({ url: 'https://8.8.8.8', untrusted: true, fetchImpl });
+      await expect(pds.login('me', 'pw')).rejects.toThrow(/302/);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    });
+
+    test('trusted (default) mode is unchanged for the operator-configured labeler PDS', async () => {
+      let seen;
+      const pds = new PdsClient({
+        url: 'https://localhost:2583',
+        fetchImpl: mockFetch((url, opts) => {
+          seen = opts;
+          return { json: { did: 'did:plc:abc' } };
+        }),
+      });
+      await pds.login('me', 'pw');
+      expect(seen.redirect).toBeUndefined();
+    });
+  });
 });

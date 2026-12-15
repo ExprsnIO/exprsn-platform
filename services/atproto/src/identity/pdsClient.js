@@ -10,15 +10,33 @@
  * Kept dependency-free (no @atproto/api) — just JSON over HTTPS with the session
  * bearer token. The PLC update requires an email-delivered token
  * (requestPlcOperationSignature → signPlcOperation), so it's a guided 2-step.
+ *
+ * `untrusted: true` is REQUIRED whenever the PDS URL comes from a user (FEAT-069
+ * account linking / cross-posting). The server would otherwise make requests to
+ * any address the caller names (SSRF), including internal services and cloud
+ * metadata. In that mode every request must be https, the host must resolve
+ * only to public addresses (checked per request, as safeFetch.js does),
+ * redirects are never followed, and each request has a hard timeout. The
+ * labeler's own operator-configured PDS keeps the default (trusted) mode.
  * ═══════════════════════════════════════════════════════════
  */
 
 const config = require('../../config');
-const { readCapped } = require('../util/safeFetch');
+const { readCapped, assertPublicHost } = require('../util/safeFetch');
+
+const UNTRUSTED_TIMEOUT_MS = 10000;
 
 class PdsClient {
-  constructor({ url, fetchImpl = fetch, maxBodyBytes = config.limits.pdsMaxBodyBytes }) {
+  constructor({
+    url,
+    fetchImpl = fetch,
+    maxBodyBytes = config.limits.pdsMaxBodyBytes,
+    untrusted = false,
+    timeoutMs = UNTRUSTED_TIMEOUT_MS,
+  }) {
     if (!url) throw new Error('PDS url is required');
+    this.untrusted = untrusted;
+    this.timeoutMs = timeoutMs;
     this.url = url.replace(/\/+$/, '');
     this.fetch = fetchImpl;
     this.maxBodyBytes = maxBodyBytes;
@@ -33,11 +51,31 @@ class PdsClient {
     }
     const headers = { 'content-type': 'application/json' };
     if (this.session?.accessJwt) headers.authorization = `Bearer ${this.session.accessJwt}`;
-    const res = await this.fetch(path, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    const init = { method, headers, body: body ? JSON.stringify(body) : undefined };
+    let timer = null;
+    if (this.untrusted) {
+      let parsed;
+      try {
+        parsed = new URL(path);
+      } catch (_) {
+        throw new Error('invalid_pds_url');
+      }
+      if (parsed.protocol !== 'https:') throw new Error(`blocked_scheme:${parsed.protocol}`);
+      // Re-checked on every request, not just at link time: DNS can change
+      // between linking a credential and a later cross-post.
+      // URL keeps IPv6 literals bracketed ([::1]); strip so the address check sees an IP.
+      await assertPublicHost(parsed.hostname.replace(/^\[|\]$/g, ''));
+      init.redirect = 'manual';
+      const controller = new AbortController();
+      timer = setTimeout(() => controller.abort(), this.timeoutMs);
+      init.signal = controller.signal;
+    }
+    let res;
+    try {
+      res = await this.fetch(path, init);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     // Bounded read: never buffer an oversized upstream response (DoS guard).
     let text;
     try {

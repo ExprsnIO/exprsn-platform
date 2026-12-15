@@ -202,6 +202,9 @@ describe('AC2 — publishing to the linked external PDS via pdsClient.js', () =>
     const result = await crosspostService.crosspost(models, USER_ID, POST_ID);
 
     expect(mockLogin).toHaveBeenCalledWith('user.bsky.social', 'app-password');
+    // The stored PDS URL is user-supplied: the client must run in SSRF-guarded mode.
+    const { PdsClient } = require('../src/identity/pdsClient');
+    expect(PdsClient).toHaveBeenCalledWith(expect.objectContaining({ untrusted: true }));
     expect(mockPutRecord).toHaveBeenCalledWith(
       expect.objectContaining({
         repo: DID,

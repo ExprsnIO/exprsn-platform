@@ -2,6 +2,7 @@ const { Group, GroupMembership, GroupTrendingStats, GroupCategory } = require('.
 const logger = require('../utils/logger');
 const redis = require('../config/redis');
 const { Op } = require('sequelize');
+const { visibleGroupsCondition } = require('../utils/groupVisibility');
 
 /**
  * ═══════════════════════════════════════════════════════════
@@ -15,9 +16,10 @@ const { Op } = require('sequelize');
  * Advanced group search with faceted filters
  * @param {object} filters - Search filters
  * @param {object} pagination - Pagination options
+ * @param {object} viewer - { userId, isPlatformAdmin }; limits private groups
  * @returns {Promise<object>} Search results with facets
  */
-async function advancedSearch(filters = {}, pagination = {}) {
+async function advancedSearch(filters = {}, pagination = {}, viewer = {}) {
   try {
     const {
       query,
@@ -84,6 +86,10 @@ async function advancedSearch(filters = {}, pagination = {}) {
     // Visibility filter
     if (visibility) {
       where.visibility = visibility;
+      const visible = await visibleGroupsCondition(viewer);
+      if (visible) {
+        where[Op.and] = [visible];
+      }
     } else {
       // Default: exclude private groups for discovery
       where.visibility = { [Op.in]: ['public', 'unlisted'] };

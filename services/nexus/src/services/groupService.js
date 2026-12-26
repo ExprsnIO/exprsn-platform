@@ -2,7 +2,9 @@ const { Group, GroupMembership, GroupRole } = require('../models');
 const logger = require('../utils/logger');
 const redis = require('../config/redis');
 const crypto = require('crypto');
+const { Op } = require('sequelize');
 const roleService = require('./roleService');
+const { visibleGroupsCondition } = require('../utils/groupVisibility');
 
 /**
  * ═══════════════════════════════════════════════════════════
@@ -136,9 +138,11 @@ async function createGroup(userId, data, options = {}) {
 
 
 /**
- * Get group by ID
+ * Get group by ID. A private group is returned only to an active member or a
+ * platform admin; a missing userId is treated as anonymous and denied.
  */
-async function getGroup(groupId, userId = null) {
+async function getGroup(groupId, userId = null, options = {}) {
+  const { isPlatformAdmin = false } = options;
   try {
     // Check cache first
     const cacheKey = `group:${groupId}:full`;
@@ -159,8 +163,8 @@ async function getGroup(groupId, userId = null) {
     }
 
     // Check visibility
-    if (group.visibility === 'private' && userId) {
-      const membership = await GroupMembership.findOne({
+    if (group.visibility === 'private' && !isPlatformAdmin) {
+      const membership = userId && await GroupMembership.findOne({
         where: {
           userId,
           groupId,
@@ -365,9 +369,10 @@ async function deleteGroupCascade(groupId) {
 }
 
 /**
- * List groups with filters and pagination
+ * List groups with filters and pagination. Private groups appear only for
+ * viewers allowed to see them (see visibleGroupsCondition).
  */
-async function listGroups(filters = {}, pagination = {}) {
+async function listGroups(filters = {}, pagination = {}, viewer = {}) {
   try {
     const {
       visibility,
@@ -422,6 +427,11 @@ async function listGroups(filters = {}, pagination = {}) {
         { name: { [require('sequelize').Op.iLike]: `%${search}%` } },
         { description: { [require('sequelize').Op.iLike]: `%${search}%` } }
       ];
+    }
+
+    const visible = await visibleGroupsCondition(viewer);
+    if (visible) {
+      where[Op.and] = [visible];
     }
 
     const offset = (page - 1) * limit;

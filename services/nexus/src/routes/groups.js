@@ -1,8 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const Joi = require('joi');
-const { requireToken, requirePermissions } = require('../middleware/tokenAuth');
-const { validateGroup, requireGroupMember, requireGroupAdmin } = require('../middleware/groupAuth');
+const { requireToken, optionalToken } = require('../middleware/tokenAuth');
+const {
+  validateGroup,
+  requireGroupMember,
+  requireGroupAdmin,
+  requireGroupAccess,
+  isPlatformAdminRequest
+} = require('../middleware/groupAuth');
 const { sanitizeGroupData } = require('../utils/sanitization');
 const groupService = require('../services/groupService');
 const membershipService = require('../services/membershipService');
@@ -12,9 +18,15 @@ const adminAuditService = require('../services/adminAuditService');
 /**
  * ═══════════════════════════════════════════════════════════
  * Group Routes
- * All routes require valid CA tokens
+ * Writes require a valid CA token. Public reads take an optional one, which
+ * identifies the viewer so members can also see their private groups.
  * ═══════════════════════════════════════════════════════════
  */
+
+/** Who is reading, for the services that filter private groups. */
+function viewerOf(req) {
+  return { userId: req.user?.id, isPlatformAdmin: isPlatformAdminRequest(req) };
+}
 
 // Validation schemas
 const createGroupSchema = Joi.object({
@@ -99,6 +111,7 @@ router.post('/',
  * List groups with filters
  */
 router.get('/',
+  optionalToken(),
   async (req, res, next) => {
     try {
       const filters = {
@@ -118,7 +131,7 @@ router.get('/',
         sortOrder: req.query.sortOrder || 'DESC'
       };
 
-      const result = await groupService.listGroups(filters, pagination);
+      const result = await groupService.listGroups(filters, pagination, viewerOf(req));
 
       res.json(result);
     } catch (error) {
@@ -132,10 +145,14 @@ router.get('/',
  * Get group details
  */
 router.get('/:id',
+  optionalToken(),
   validateGroup,
+  requireGroupAccess,
   async (req, res, next) => {
     try {
-      const group = await groupService.getGroup(req.params.id, req.user?.id);
+      const group = await groupService.getGroup(req.params.id, req.user?.id, {
+        isPlatformAdmin: req.isPlatformAdmin
+      });
 
       res.json({
         success: true,
@@ -489,6 +506,7 @@ router.post('/:id/join-requests/:requestId/reject',
  * Advanced group search with faceted filters
  */
 router.post('/search',
+  optionalToken(),
   async (req, res, next) => {
     try {
       const filters = {
@@ -517,7 +535,7 @@ router.post('/search',
         await groupDiscoveryService.trackSearchQuery(filters.query);
       }
 
-      const result = await groupDiscoveryService.advancedSearch(filters, pagination);
+      const result = await groupDiscoveryService.advancedSearch(filters, pagination, viewerOf(req));
 
       res.json({
         success: true,
@@ -609,7 +627,9 @@ router.get('/discover/activity',
  * Get topic/interest graph showing related groups
  */
 router.get('/:id/related',
+  optionalToken(),
   validateGroup,
+  requireGroupAccess,
   async (req, res, next) => {
     try {
       const depth = Math.min(parseInt(req.query.depth) || 2, 3);

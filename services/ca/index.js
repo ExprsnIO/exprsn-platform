@@ -310,15 +310,14 @@ app.use((err, req, res, next) => {
 /**
  * Attach realtime handlers to the unified gateway's Socket.IO server.
  * Wires the CA handlers (previously set up via socketService.initialize)
- * onto the '/ca' namespace.
+ * onto the '/ca' namespace, which admits platform-admin bearers only.
  *
  * @param {import('socket.io').Server} io
  */
 function registerSockets(io) {
-  // TODO(platform): verify socket auth/namespace wiring
   const nsp = io.of('/ca');
   const socketService = require('./services/socket');
-  socketService.attach(nsp, sessionMiddleware);
+  socketService.attach(nsp);
   logger.info('Socket.IO handlers attached to /ca namespace');
 }
 

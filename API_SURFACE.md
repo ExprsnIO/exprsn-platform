@@ -46,7 +46,9 @@ Columns: **Method | Path | Required Fields | Optional Fields | Min/Max | Auth | 
 - `prefetch`: the `prefetch.js` router is **double-mounted** at `/api/prefetch` and `/api/cache`, so
   every endpoint is reachable under both prefixes.
 - `live` `/live` and `moderator` `/moderation` Socket.IO namespaces have **no handshake token auth**
-  (flagged `TODO(platform)`). The `ca` `/ca` namespace connects unauthenticated sockets too.
+  (flagged `TODO(platform)`).
+- `ca` `/ca` namespace requires a CA bearer (`auth.token`) with `read` that belongs to a platform
+  admin; other handshakes are refused (`MISSING_TOKEN` / `AUTHENTICATION_ERROR` / `FORBIDDEN`).
 - `vault` `/vault` namespace bypasses CA-token validation in non-production (any token → dev user).
 - `cortex` `/cortex` namespace (FEAT-090) **does** enforce handshake auth — shared
   `authenticateSocket({requiredPermissions:['write']})`, no dev bypass — and is the
@@ -435,13 +437,13 @@ against group membership.
 |---|---|---|---|---|---|---|
 | GET | /nexus/health[/db,/cache,/all] | — | — | — | none | — |
 | POST | /nexus/api/groups | `name` | description, visibility, joinMode, governanceModel, governanceRules, category, tags[], avatarUrl, bannerUrl, maxMembers, location, latitude, longitude, website, metadata | name 2–255; description ≤5000; category ≤100; tag ≤50; url ≤500; maxMembers ≥1; lat −90..90 & lng −180..180 (both-or-neither) | token (write) | visibility=public, joinMode=request, governanceModel=centralized, tags=[], metadata={} |
-| GET | /nexus/api/groups | — | visibility, category, tags, search, featured, verified, creatorId, page, limit, sortBy, sortOrder | limit ≤100 | none | page=1, limit=20, sortBy=createdAt, sortOrder=DESC |
-| POST | /nexus/api/groups/search | — | query, category, tags, location, minMembers, maxMembers, governanceModel, visibility, joinMode, isFeatured, isVerified, page, limit, sortBy, sortOrder | limit ≤100 | none | page=1, limit=20, sortBy=relevance |
+| GET | /nexus/api/groups | — | visibility, category, tags, search, featured, verified, creatorId, page, limit, sortBy, sortOrder | limit ≤100 | optional token | page=1, limit=20, sortBy=createdAt, sortOrder=DESC; private groups only for their members or a platform admin |
+| POST | /nexus/api/groups/search | — | query, category, tags, location, minMembers, maxMembers, governanceModel, visibility, joinMode, isFeatured, isVerified, page, limit, sortBy, sortOrder | limit ≤100 | optional token | page=1, limit=20, sortBy=relevance; private groups only with `visibility=private`, for their members or a platform admin |
 | GET | /nexus/api/groups/discover/nearby | `lat`, `lng` | radius, limit, offset | limit ≤100 | none | radius=50, limit=20, offset=0 |
 | GET | /nexus/api/groups/discover/activity | — | categories, limit | limit ≤100 | none | limit=50 |
 | GET | /nexus/api/groups/search/popular | — | limit | limit ≤50 | none | limit=10 |
-| GET | /nexus/api/groups/:id | `id` | — | — | validateGroup (optional user) | — |
-| GET | /nexus/api/groups/:id/related | `id` | depth | depth ≤3 | validateGroup | depth=2 |
+| GET | /nexus/api/groups/:id | `id` | — | — | optional token+validateGroup | private groups: member or platform admin (else 401/403) |
+| GET | /nexus/api/groups/:id/related | `id` | depth | depth ≤3 | optional token+validateGroup | depth=2; private groups: member or platform admin (else 401/403) |
 | PUT | /nexus/api/groups/:id | `id` | create fields (optional), incl. latitude/longitude | name 2–255; lat/lng ranges & both-or-neither | token (update)+member+admin | — |
 | DELETE | /nexus/api/groups/:id | `id` | — | — | token (delete)+member | — |
 | GET | /nexus/api/groups/:id/members | `id` | role, status, page, limit | limit ≤100 | validateGroup+member | status=active, page=1, limit=50 |

@@ -8,7 +8,7 @@ WORKDIR /app
 
 # Copy package files
 COPY package*.json ./
-COPY src/shared/ ./src/shared/
+COPY legacy/shared/ ./legacy/shared/
 
 # Install dependencies
 RUN npm ci --only=production --legacy-peer-deps && \
@@ -21,7 +21,7 @@ WORKDIR /app
 
 # Copy package files and install all dependencies (including dev)
 COPY package*.json ./
-COPY src/shared/ ./src/shared/
+COPY legacy/shared/ ./legacy/shared/
 RUN npm ci --legacy-peer-deps
 
 # Copy source code
@@ -44,7 +44,7 @@ WORKDIR /app
 
 # Copy production dependencies from dependencies stage
 COPY --from=dependencies --chown=nodejs:nodejs /app/node_modules ./node_modules
-COPY --from=dependencies --chown=nodejs:nodejs /app/src/shared ./src/shared
+COPY --from=dependencies --chown=nodejs:nodejs /app/legacy/shared ./legacy/shared
 
 # Copy application code
 COPY --chown=nodejs:nodejs . .

@@ -15,7 +15,7 @@ The Exprsn Moderator service has been significantly enhanced with:
 ### 1. Install Dependencies
 
 ```bash
-cd src/exprsn-moderator
+cd services/moderator
 npm install
 ```
 
@@ -82,7 +82,7 @@ npm run dev
 ## 📁 New Directory Structure
 
 ```
-src/exprsn-moderator/
+services/moderator/
 ├── migrations/              # Database migrations
 │   ├── 20250101000001-create-ai-agents.js
 │   ├── 20250101000002-create-agent-executions.js

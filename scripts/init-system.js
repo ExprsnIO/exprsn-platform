@@ -309,8 +309,8 @@ async function runMigrations() {
                                    'filevault', 'gallery', 'herald', 'workflow'];
 
   for (const service of servicesWithMigrations) {
-    const migrationScript = path.join(PROJECT_ROOT, 'src', `exprsn-${service}`, 'scripts', 'migrate.js');
-    const sqlMigration = path.join(PROJECT_ROOT, 'src', `exprsn-${service}`, 'database', 'schema.sql');
+    const migrationScript = path.join(PROJECT_ROOT, 'legacy', `exprsn-${service}`, 'scripts', 'migrate.js');
+    const sqlMigration = path.join(PROJECT_ROOT, 'legacy', `exprsn-${service}`, 'database', 'schema.sql');
 
     try {
       // Try JavaScript migration script first
@@ -456,7 +456,7 @@ async function generateEnvironmentConfig(detection) {
 
   // Generate cryptographic keys
   log('Generating cryptographic keys...');
-  const setupScript = path.join(PROJECT_ROOT, 'src', 'exprsn-ca', 'scripts', 'setup.js');
+  const setupScript = path.join(PROJECT_ROOT, 'legacy', 'exprsn-ca', 'scripts', 'setup.js');
   if (await fileExists(setupScript)) {
     await execAsync(`node "${setupScript}" --non-interactive`);
     success('Cryptographic keys generated');

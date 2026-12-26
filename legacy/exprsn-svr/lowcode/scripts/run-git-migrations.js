@@ -128,10 +128,10 @@ const runMigrations = async () => {
 
     console.log('Next steps:');
     console.log('  1. Test the setup:');
-    console.log('     node src/exprsn-svr/lowcode/scripts/test-git-setup.js');
+    console.log('     node legacy/exprsn-svr/lowcode/scripts/test-git-setup.js');
     console.log('');
     console.log('  2. Initialize default data:');
-    console.log('     node src/exprsn-svr/lowcode/scripts/init-git-setup.js');
+    console.log('     node legacy/exprsn-svr/lowcode/scripts/init-git-setup.js');
     console.log('');
 
   } catch (error) {

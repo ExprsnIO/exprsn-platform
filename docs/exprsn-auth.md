@@ -126,7 +126,7 @@ runtime sources are JavaScript.
 ## Directory Layout
 
 ```
-src/exprsn-auth/
+legacy/exprsn-auth/
 ├── src/                       # ACTIVE service (entry: src/index.js)
 │   ├── index.js               # Express app, sessions, passport, CA init, route mounting
 │   ├── config/                # index.js (aggregate), passport.js, saml.js
@@ -596,7 +596,7 @@ Server-rendered EJS pages (`src/routes/public.js`, `src/routes/admin.js`, `src/r
 ## Running the Service
 
 ```bash
-cd src/exprsn-auth
+cd legacy/exprsn-auth
 cp .env.example .env
 npm install
 

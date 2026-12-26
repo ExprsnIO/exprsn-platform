@@ -147,7 +147,7 @@ Wants=postgresql.service redis.service
 [Service]
 Type=simple
 User=$username
-WorkingDirectory=${exprsn_dir}/src/${service_name}
+WorkingDirectory=${exprsn_dir}/legacy/${service_name}
 Environment=NODE_ENV=$ENVIRONMENT
 Environment=PORT=$service_port
 ExecStart=/usr/bin/node index.js
@@ -225,7 +225,7 @@ create_launchd_services() {
         <string>index.js</string>
     </array>
     <key>WorkingDirectory</key>
-    <string>${exprsn_dir}/src/${service_name}</string>
+    <string>${exprsn_dir}/legacy/${service_name}</string>
     <key>RunAtLoad</key>
     <true/>
     <key>KeepAlive</key>

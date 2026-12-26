@@ -85,7 +85,7 @@ Exprsn-CA is an Express application that boots an HTTPS server (managed by the s
                     roles, audit logs, sessions      response caching
 ```
 
-Key startup behaviours (`src/exprsn-ca/index.js`):
+Key startup behaviours (`legacy/exprsn-ca/index.js`):
 
 - **Setup gate** — if setup is not complete, the app runs in *setup mode* and only serves the
   `/setup` wizard; full initialization is skipped.
@@ -122,7 +122,7 @@ Key startup behaviours (`src/exprsn-ca/index.js`):
 ## Directory Layout
 
 ```
-src/exprsn-ca/
+legacy/exprsn-ca/
 ├── index.js                 # App bootstrap, HTTPS server, Socket.IO, IPC, root-CA auto-gen
 ├── cluster.js               # Cluster-mode entry point
 ├── config/                  # Modular config (app, ca, database, cache, jwt, ocsp, crl, …)
@@ -655,7 +655,7 @@ gate so it is always reachable). `isSetupComplete()` is true once an active root
 ## Running the Service
 
 ```bash
-cd src/exprsn-ca
+cd legacy/exprsn-ca
 cp .env.example ../../.env     # config is loaded from the project-root .env
 npm install
 

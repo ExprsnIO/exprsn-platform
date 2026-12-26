@@ -522,7 +522,7 @@ npm run worker
 ### Project Structure
 
 ```
-src/exprsn-prefetch/
+services/prefetch/
 ├── src/
 │   ├── index.js                  # Main application server
 │   ├── worker.js                 # Background worker process

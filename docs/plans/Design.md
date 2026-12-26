@@ -2112,7 +2112,7 @@ descriptors + module config readers)** so it cannot drift from code.
 **Route:** `/admin/config/database` (and `/admin/database/:connectionId/...`). A first-class
 database administration surface with table, index, view, sequence, function and stored-
 procedure editors, a query console with history and saved queries, and import/export. It is
-the platform successor of the legacy `src/exprsn-dbadmin` service (connections, saved queries,
+the platform successor of the archived `legacy/exprsn-dbadmin` service (connections, saved queries,
 query history, audit logs; PostgreSQL services for tables, functions, triggers, sequences,
 tablespaces, roles, JSONLex) and MUST be delivered as a **gateway-owned module** (`/dbadmin`)
 **(backend: new module — see §14 DB-1)**.
@@ -2292,7 +2292,7 @@ blocks an action; **P2** quality.
 | **OPS-2** | P0 | RabbitMQ proxy (management `/api/queues`, `/exchanges`, `/bindings`, non-destructive `get`, redrive via shared `rabbit.redrive`, purge) | §12.2 |
 | **OPS-3** | P1 | OpenSearch proxy (indices, mappings, search, reindex triggers) | §12.3 |
 | **OPS-4** | P1 | Cross-module audit feed endpoint (CA activity + nexus admin audit + vault audit + config changes + dbadmin audit) with module/actor/date filters | §7.1, §8.2 |
-| **DB-1** | P0 | New gateway module `dbadmin` (`/dbadmin`, schema `dbadmin`): connections (secrets via vault), schema browser, table/column/index/constraint/trigger DDL, functions/procedures, query console with history/saved queries/audit, explain, import/export; engines `postgresql` (pg), `mysql` (mysql2), `mongodb` (driver); port from `src/exprsn-dbadmin` services (`TableService`, `FunctionService`, `TriggerService`, `SequenceService`, `RoleService`, `TablespaceService`, `JSONLexService`) | §11 |
+| **DB-1** | P0 | New gateway module `dbadmin` (`/dbadmin`, schema `dbadmin`): connections (secrets via vault), schema browser, table/column/index/constraint/trigger DDL, functions/procedures, query console with history/saved queries/audit, explain, import/export; engines `postgresql` (pg), `mysql` (mysql2), `mongodb` (driver); port from `legacy/exprsn-dbadmin` services (`TableService`, `FunctionService`, `TriggerService`, `SequenceService`, `RoleService`, `TablespaceService`, `JSONLexService`) | §11 |
 | **DB-2** | P1 | `db:check` drift report on demand (`POST /dbadmin/api/drift`) and coverage for `platform`, `plugins`, `lowcode`, `cortex` schemas | §10.1 |
 | **DB-3** | P2 | `db:backup` / `db:restore` triggers with job status | §10.1 |
 | **CA-1** | P0 | `/ca` socket namespace: honor `auth.token` bearer + platform-admin gate (wire `middleware/socketAuth.js`) | §9.1 Live |

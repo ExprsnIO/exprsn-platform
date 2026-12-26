@@ -23,7 +23,7 @@ const SERVICES = {
   ca: {
     name: 'Certificate Authority',
     port: 3000,
-    path: 'src/exprsn-ca/index.js',
+    path: 'legacy/exprsn-ca/index.js',
     env: {
       PORT: 3000,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -35,7 +35,7 @@ const SERVICES = {
   setup: {
     name: 'Setup & Management',
     port: 3015,
-    path: 'src/exprsn-setup/src/index.js',
+    path: 'legacy/exprsn-setup/src/index.js',
     env: {
       PORT: 3015,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -47,7 +47,7 @@ const SERVICES = {
   auth: {
     name: 'Authentication & SSO',
     port: 3001,
-    path: 'src/exprsn-auth/src/index.js',
+    path: 'legacy/exprsn-auth/src/index.js',
     env: {
       AUTH_SERVICE_PORT: 3001,
       PORT: 3001,
@@ -60,7 +60,7 @@ const SERVICES = {
   spark: {
     name: 'Real-time Messaging',
     port: 3002,
-    path: 'src/exprsn-spark/src/index.js',
+    path: 'legacy/exprsn-spark/src/index.js',
     env: {
       PORT: 3002,
       WS_PORT: 3002,
@@ -73,8 +73,8 @@ const SERVICES = {
   timeline: {
     name: 'Social Feed',
     port: 3004,
-    path: 'src/exprsn-timeline/src/index.js',
-    workerPath: 'src/exprsn-timeline/src/worker.js',
+    path: 'legacy/exprsn-timeline/src/index.js',
+    workerPath: 'legacy/exprsn-timeline/src/worker.js',
     env: {
       PORT: 3004,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -86,7 +86,7 @@ const SERVICES = {
   prefetch: {
     name: 'Timeline Prefetching',
     port: 3005,
-    path: 'src/exprsn-prefetch/src/index.js',
+    path: 'legacy/exprsn-prefetch/src/index.js',
     env: {
       PORT: 3005,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -98,8 +98,8 @@ const SERVICES = {
   moderator: {
     name: 'Content Moderation',
     port: 3006,
-    path: 'src/exprsn-moderator/src/index.js',
-    workerPath: 'src/exprsn-moderator/src/workers/bull-worker.js',
+    path: 'legacy/exprsn-moderator/src/index.js',
+    workerPath: 'legacy/exprsn-moderator/src/workers/bull-worker.js',
     env: {
       PORT: 3006,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -111,7 +111,7 @@ const SERVICES = {
   filevault: {
     name: 'File Storage',
     port: 3007,
-    path: 'src/exprsn-filevault/src/index.js',
+    path: 'legacy/exprsn-filevault/src/index.js',
     env: {
       PORT: 3007,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -123,8 +123,8 @@ const SERVICES = {
   gallery: {
     name: 'Media Galleries',
     port: 3008,
-    path: 'src/exprsn-gallery/src/index.js',
-    workerPath: 'src/exprsn-gallery/src/workers/media.js',
+    path: 'legacy/exprsn-gallery/src/index.js',
+    workerPath: 'legacy/exprsn-gallery/src/workers/media.js',
     env: {
       PORT: 3008,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -136,7 +136,7 @@ const SERVICES = {
   live: {
     name: 'Live Streaming',
     port: 3009,
-    path: 'src/exprsn-live/src/index.js',
+    path: 'legacy/exprsn-live/src/index.js',
     env: {
       PORT: 3009,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -148,7 +148,7 @@ const SERVICES = {
   bridge: {
     name: 'API Gateway',
     port: 3010,
-    path: 'src/exprsn-bridge/src/index.js',
+    path: 'legacy/exprsn-bridge/src/index.js',
     env: {
       PORT: 3010,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -160,7 +160,7 @@ const SERVICES = {
   nexus: {
     name: 'Groups & Events',
     port: 3011,
-    path: 'src/exprsn-nexus/src/index.js',
+    path: 'legacy/exprsn-nexus/src/index.js',
     env: {
       PORT: 3011,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -172,7 +172,7 @@ const SERVICES = {
   pulse: {
     name: 'Analytics & Metrics',
     port: 3012,
-    path: 'src/exprsn-pulse/src/index.js',
+    path: 'legacy/exprsn-pulse/src/index.js',
     env: {
       PORT: 3012,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -184,7 +184,7 @@ const SERVICES = {
   vault: {
     name: 'Secrets Management',
     port: 3013,
-    path: 'src/exprsn-vault/src/index.js',
+    path: 'legacy/exprsn-vault/src/index.js',
     env: {
       PORT: 3013,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -196,8 +196,8 @@ const SERVICES = {
   herald: {
     name: 'Notifications & Alerts',
     port: 3014,
-    path: 'src/exprsn-herald/src/index.js',
-    workerPath: 'src/exprsn-herald/src/jobs/index.js',
+    path: 'legacy/exprsn-herald/src/index.js',
+    workerPath: 'legacy/exprsn-herald/src/jobs/index.js',
     env: {
       PORT: 3014,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -209,7 +209,7 @@ const SERVICES = {
   svr: {
     name: 'Dynamic Page Server',
     port: 5001,
-    path: 'src/exprsn-svr/index.js',
+    path: 'legacy/exprsn-svr/index.js',
     env: {
       PORT: 5001,
       NODE_ENV: process.env.NODE_ENV || 'development'
@@ -221,7 +221,7 @@ const SERVICES = {
   workflow: {
     name: 'Workflow Automation',
     port: 3017,
-    path: 'src/exprsn-workflow/src/index.js',
+    path: 'legacy/exprsn-workflow/src/index.js',
     env: {
       PORT: 3017,
       NODE_ENV: process.env.NODE_ENV || 'development'

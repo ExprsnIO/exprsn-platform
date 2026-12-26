@@ -136,7 +136,7 @@ const templates = {
 // Create template files
 Object.keys(templates).forEach(service => {
   const serviceTemplates = templates[service];
-  const serviceDir = path.join(__dirname, '..', 'src', `exprsn-${service}`, 'views');
+  const serviceDir = path.join(__dirname, '..', 'legacy', `exprsn-${service}`, 'views');
 
   Object.keys(serviceTemplates).forEach(template => {
     const filePath = path.join(serviceDir, `${template}.ejs`);

@@ -19,24 +19,24 @@ class ProcessManager {
    */
   getAllServices() {
     const services = [
-      { name: 'ca', port: 3000, path: 'src/exprsn-ca/index.js', description: 'Certificate Authority', database: 'exprsn_ca', critical: true },
-      { name: 'auth', port: 3001, path: 'src/exprsn-auth/src/index.js', description: 'Authentication & OAuth2', database: 'exprsn_auth', critical: true },
-      { name: 'spark', port: 3002, path: 'src/exprsn-spark/src/index.js', description: 'Real-time Messaging', database: 'exprsn_spark', critical: false },
-      { name: 'timeline', port: 3004, path: 'src/exprsn-timeline/src/index.js', description: 'Social Timeline Feed', database: 'exprsn_timeline', critical: false },
-      { name: 'prefetch', port: 3005, path: 'src/exprsn-prefetch/src/index.js', description: 'Timeline Prefetch Cache', database: 'exprsn_prefetch', critical: false },
-      { name: 'moderator', port: 3006, path: 'src/exprsn-moderator/src/index.js', description: 'AI Content Moderation', database: 'exprsn_moderator', critical: false },
-      { name: 'filevault', port: 3007, path: 'src/exprsn-filevault/src/index.js', description: 'File Storage (S3/Disk/IPFS)', database: 'exprsn_filevault', critical: false },
-      { name: 'gallery', port: 3008, path: 'src/exprsn-gallery/src/index.js', description: 'Media Gallery', database: 'exprsn_gallery', critical: false },
-      { name: 'live', port: 3009, path: 'src/exprsn-live/src/index.js', description: 'Live Streaming', database: 'exprsn_live', critical: false },
-      { name: 'bridge', port: 3010, path: 'src/exprsn-bridge/src/index.js', description: 'API Gateway', database: null, critical: true },
-      { name: 'nexus', port: 3011, path: 'src/exprsn-nexus/src/index.js', description: 'Groups & Communities', database: 'exprsn_nexus', critical: false },
-      { name: 'pulse', port: 3012, path: 'src/exprsn-pulse/src/index.js', description: 'Analytics & Metrics', database: 'exprsn_pulse', critical: false },
-      { name: 'vault', port: 3013, path: 'src/exprsn-vault/src/index.js', description: 'Secrets Management', database: 'exprsn_vault', critical: true },
-      { name: 'herald', port: 3014, path: 'src/exprsn-herald/src/index.js', description: 'Notifications (Email/SMS/Push)', database: 'exprsn_herald', critical: false },
-      { name: 'setup', port: 3015, path: 'src/exprsn-setup/src/index.js', description: 'Service Discovery', database: 'exprsn_setup', critical: false },
-      { name: 'forge', port: 3016, path: 'src/exprsn-forge/src/index.js', description: 'Business Platform (CRM/ERP)', database: 'exprsn_forge', critical: false },
-      { name: 'workflow', port: 3017, path: 'src/exprsn-workflow/src/index.js', description: 'Workflow Automation', database: 'exprsn_workflow', critical: false },
-      { name: 'svr', port: 5000, path: 'src/exprsn-svr/index.js', description: 'Dynamic Page Server', database: 'exprsn_svr', critical: false }
+      { name: 'ca', port: 3000, path: 'legacy/exprsn-ca/index.js', description: 'Certificate Authority', database: 'exprsn_ca', critical: true },
+      { name: 'auth', port: 3001, path: 'legacy/exprsn-auth/src/index.js', description: 'Authentication & OAuth2', database: 'exprsn_auth', critical: true },
+      { name: 'spark', port: 3002, path: 'legacy/exprsn-spark/src/index.js', description: 'Real-time Messaging', database: 'exprsn_spark', critical: false },
+      { name: 'timeline', port: 3004, path: 'legacy/exprsn-timeline/src/index.js', description: 'Social Timeline Feed', database: 'exprsn_timeline', critical: false },
+      { name: 'prefetch', port: 3005, path: 'legacy/exprsn-prefetch/src/index.js', description: 'Timeline Prefetch Cache', database: 'exprsn_prefetch', critical: false },
+      { name: 'moderator', port: 3006, path: 'legacy/exprsn-moderator/src/index.js', description: 'AI Content Moderation', database: 'exprsn_moderator', critical: false },
+      { name: 'filevault', port: 3007, path: 'legacy/exprsn-filevault/src/index.js', description: 'File Storage (S3/Disk/IPFS)', database: 'exprsn_filevault', critical: false },
+      { name: 'gallery', port: 3008, path: 'legacy/exprsn-gallery/src/index.js', description: 'Media Gallery', database: 'exprsn_gallery', critical: false },
+      { name: 'live', port: 3009, path: 'legacy/exprsn-live/src/index.js', description: 'Live Streaming', database: 'exprsn_live', critical: false },
+      { name: 'bridge', port: 3010, path: 'legacy/exprsn-bridge/src/index.js', description: 'API Gateway', database: null, critical: true },
+      { name: 'nexus', port: 3011, path: 'legacy/exprsn-nexus/src/index.js', description: 'Groups & Communities', database: 'exprsn_nexus', critical: false },
+      { name: 'pulse', port: 3012, path: 'legacy/exprsn-pulse/src/index.js', description: 'Analytics & Metrics', database: 'exprsn_pulse', critical: false },
+      { name: 'vault', port: 3013, path: 'legacy/exprsn-vault/src/index.js', description: 'Secrets Management', database: 'exprsn_vault', critical: true },
+      { name: 'herald', port: 3014, path: 'legacy/exprsn-herald/src/index.js', description: 'Notifications (Email/SMS/Push)', database: 'exprsn_herald', critical: false },
+      { name: 'setup', port: 3015, path: 'legacy/exprsn-setup/src/index.js', description: 'Service Discovery', database: 'exprsn_setup', critical: false },
+      { name: 'forge', port: 3016, path: 'legacy/exprsn-forge/src/index.js', description: 'Business Platform (CRM/ERP)', database: 'exprsn_forge', critical: false },
+      { name: 'workflow', port: 3017, path: 'legacy/exprsn-workflow/src/index.js', description: 'Workflow Automation', database: 'exprsn_workflow', critical: false },
+      { name: 'svr', port: 5000, path: 'legacy/exprsn-svr/index.js', description: 'Dynamic Page Server', database: 'exprsn_svr', critical: false }
     ];
 
     return services.map(s => ({

@@ -846,7 +846,7 @@ setup_certificate_authority() {
 
   # Generate JWT keys and session secret
   info "Generating cryptographic keys..."
-  node "${SCRIPT_DIR}/src/exprsn-ca/scripts/setup.js" --non-interactive
+  node "${SCRIPT_DIR}/legacy/exprsn-ca/scripts/setup.js" --non-interactive
 
   success "Certificate Authority configured"
 }

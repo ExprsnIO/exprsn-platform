@@ -334,7 +334,7 @@ CREATE TABLE roles (
 The auth service has comprehensive test coverage (260+ tests):
 
 ```bash
-cd src/exprsn-auth
+cd legacy/exprsn-auth
 npm test
 ```
 

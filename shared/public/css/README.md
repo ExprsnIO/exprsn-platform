@@ -4,7 +4,7 @@ Professional, production-ready CSS stylesheet for the Exprsn dashboard system wi
 
 ## File Information
 
-- **Location**: `/src/exprsn-svr/lowcode/public/css/exprsn-dashboard.css`
+- **Location**: `/legacy/exprsn-svr/lowcode/public/css/exprsn-dashboard.css`
 - **Size**: 43 KB
 - **Lines**: 1,980
 - **Format**: Pure CSS3 with CSS Custom Properties (Variables)

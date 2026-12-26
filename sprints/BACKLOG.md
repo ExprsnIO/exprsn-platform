@@ -7100,8 +7100,8 @@ systems-architect design doc `sprints/moderation-routing-plan.md`. BUG-010 is th
   AgentRun, and the two association declarations).
 
 ### BUG-081 — Required `lint` CI gate is red on `main` on every push since the remote went live: foreign `src/` trees from the unrelated-histories merge fail eslint
-- **Type:** bug · **Status:** backlog (proposed for Sprint 2026-15; needs an owner decision on approach) · **Priority:** P1 · **Size:** S
-- **Owner-role:** sr-developer · **Blocked-by:** owner decision (see Notes)
+- **Type:** bug · **Status:** in-review (2026-12-26, option (b): trees moved to `legacy/`) · **Priority:** P1 · **Size:** S
+- **Owner-role:** sr-developer · **Blocked-by:** —
 - **Legacy:** R1 · found at Sprint 2026-15 grooming, 2026-10-01
 - **Description:** CI runs on `main` (#1 at `d3eb275`, #3 at `ac71f66`, #4 at
   `764ce4d`) all fail the **Lint** job, one of the two required gates. `npm run lint`

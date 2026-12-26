@@ -536,7 +536,7 @@ async function scaffoldService(config) {
 
   // Determine service path
   const projectRoot = path.resolve(__dirname, '../../../..');
-  const servicePath = path.join(projectRoot, 'src', config.serviceName);
+  const servicePath = path.join(projectRoot, 'legacy', config.serviceName);
 
   // Check if service already exists
   try {
@@ -620,7 +620,7 @@ async function deleteService(serviceName) {
   logger.warn(`Deleting service: ${serviceName}`);
 
   const projectRoot = path.resolve(__dirname, '../../../..');
-  const servicePath = path.join(projectRoot, 'src', serviceName);
+  const servicePath = path.join(projectRoot, 'legacy', serviceName);
 
   try {
     await fs.access(servicePath);

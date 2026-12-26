@@ -274,7 +274,11 @@ async function resolveBearerUser(req) {
   const tokenId = m[1].trim();
   try {
     const tokenService = require('../services/token');
-    const validation = await tokenService.validateToken(tokenId, {});
+    // Match the token's resource to this route, so a token scoped elsewhere
+    // (a file share link, say) does not sign its holder in as its owner.
+    const validation = await tokenService.validateToken(tokenId, {
+      resourceValue: `${req.baseUrl || ''}${req.path}`
+    });
     if (!validation || !validation.valid || !validation.userId) return null;
     return { id: validation.userId };
   } catch (err) {

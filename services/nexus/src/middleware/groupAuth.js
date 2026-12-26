@@ -239,7 +239,9 @@ async function validateGroup(req, res, next) {
 }
 
 /**
- * Check if group is public or user has access
+ * Gate reads of a single group. Public groups, and unlisted ones (reachable by
+ * anyone holding the link), are open; private groups need an active membership
+ * or a platform admin. Use after optionalToken() and validateGroup.
  */
 async function requireGroupAccess(req, res, next) {
   try {
@@ -252,18 +254,21 @@ async function requireGroupAccess(req, res, next) {
       });
     }
 
-    // Public groups are accessible to everyone
-    if (group.visibility === 'public') {
+    if (group.visibility === 'public' || group.visibility === 'unlisted') {
       return next();
     }
 
-    // For private/unlisted groups, require membership
     const userId = req.user?.id;
     if (!userId) {
       return res.status(401).json({
         error: 'UNAUTHORIZED',
         message: 'Authentication required for private groups'
       });
+    }
+
+    if (isPlatformAdminRequest(req)) {
+      req.isPlatformAdmin = true;
+      return next();
     }
 
     const groupId = group.id;

@@ -9,7 +9,8 @@
  *   1. validateCAToken (401s itself on missing/invalid bearer), then
  *   2. PLATFORM_ADMIN_EMAILS allowlist (utils/platformAdmin), or
  *   3. a normalized 'admin' role carried in the CA token payload
- *      (data.roles — minted by auth for global role-holders).
+ *      (tokenData.roles — minted by auth for global role-holders). The CA
+ *      validate response is flat: its `tokenData` IS the token's `data`.
  *
  * Modules WITH local RBAC (auth, nexus, timeline, ca) keep their own guards;
  * this exists so the remaining config surfaces (spark, prefetch, moderator,
@@ -20,7 +21,7 @@ const { validateCAToken } = require('./tokenValidation');
 const { isPlatformAdmin } = require('../utils/platformAdmin');
 
 function tokenRoles(tokenData) {
-  const roles = tokenData && tokenData.data && tokenData.data.roles;
+  const roles = tokenData && tokenData.roles;
   return Array.isArray(roles) ? roles : [];
 }
 

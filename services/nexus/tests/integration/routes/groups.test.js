@@ -9,13 +9,15 @@ jest.mock('../../../src/middleware/tokenAuth', () => ({
     req.token = { data: { userId: 'test-user-123' } };
     next();
   },
-  requirePermissions: () => (req, res, next) => next()
+  optionalToken: () => (req, res, next) => next()
 }));
 
 jest.mock('../../../src/middleware/groupAuth', () => ({
   validateGroup: (req, res, next) => next(),
   requireGroupMember: (req, res, next) => next(),
-  requireGroupAdmin: (req, res, next) => next()
+  requireGroupAdmin: (req, res, next) => next(),
+  requireGroupAccess: (req, res, next) => next(),
+  isPlatformAdminRequest: () => false
 }));
 
 // Mock services

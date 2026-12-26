@@ -140,8 +140,20 @@ class TokenService {
         );
       }
 
-      // Owner scoping: non-admins may only sign with their own certificates
-      if (!options.isAdmin && certificate.userId && certificate.userId !== userId) {
+      // Every module trusts a token's data as identity and capability claims
+      // (userId, email, roles, fileId, ...), so only trusted issuers may set it.
+      if (!options.isAdmin && params.data && Object.keys(params.data).length > 0) {
+        throw serviceError(
+          'TOKEN_DATA_NOT_ALLOWED',
+          'Token data can only be set by the platform or an administrator',
+          403
+        );
+      }
+
+      // Owner scoping: non-admins may only sign with their own certificates.
+      // System-owned ones (no userId), such as the platform token-signing
+      // certificate, are not theirs to use.
+      if (!options.isAdmin && certificate.userId !== userId) {
         throw serviceError(
           'CERTIFICATE_OWNERSHIP',
           'You do not own the certificate requested for token signing',
@@ -329,7 +341,13 @@ class TokenService {
           await redisClient.del(cacheKey);
         } else {
           logger.debug('Token validation cache hit', { tokenId });
-          return cachedResult;
+          // The cache holds the token's validity, not this request's match.
+          const refusal = cachedResult.valid && this.refuseRequest(
+            cachedResult.permissions,
+            Object.values(cachedResult.token.resource)[0],
+            validationParams
+          );
+          return refusal || cachedResult;
         }
       }
 
@@ -500,48 +518,12 @@ class TokenService {
         };
       }
 
-      // Step 8: Check permissions (Section 9.1.7)
-      const permissions = token.getPermissions();
-
-      // Support both single permission and multiple permissions
-      if (validationParams.requiredPermission) {
-        if (!permissions[validationParams.requiredPermission]) {
-          return {
-            valid: false,
-            error: 'INSUFFICIENT_PERMISSIONS',
-            message: `Token does not have ${validationParams.requiredPermission} permission`,
-            hasPermissions: permissions,
-            requiredPermission: validationParams.requiredPermission
-          };
-        }
-      }
-
-      // Support multiple required permissions (object format)
-      if (validationParams.requiredPermissions) {
-        for (const [perm, required] of Object.entries(validationParams.requiredPermissions)) {
-          if (required && !permissions[perm]) {
-            return {
-              valid: false,
-              error: 'INSUFFICIENT_PERMISSIONS',
-              message: `Token does not have required permission: ${perm}`,
-              hasPermissions: permissions,
-              requiredPermissions: validationParams.requiredPermissions
-            };
-          }
-        }
-      }
-
-      // Step 9: Check resource match (Section 9.1.8)
-      if (validationParams.resourceValue) {
-        if (!this.matchesResource(validationParams.resourceValue, token.resourceValue)) {
-          return {
-            valid: false,
-            error: 'RESOURCE_MISMATCH',
-            message: 'Token resource does not match requested resource',
-            tokenResource: token.resourceValue,
-            requestedResource: validationParams.resourceValue
-          };
-        }
+      // Steps 8-9: Check permissions and resource (Sections 9.1.7, 9.1.8)
+      const refusal = this.refuseRequest(
+        token.getPermissions(), token.resourceValue, validationParams
+      );
+      if (refusal) {
+        return refusal;
       }
 
       // Step 10: Update token usage (Section 9.3)
@@ -658,6 +640,51 @@ class TokenService {
 
       throw error;
     }
+  }
+
+  /**
+   * Check a valid token against what this request asks for.
+   * @param {Object} permissions - The token's permissions
+   * @param {string} tokenResource - The token's resource pattern
+   * @param {Object} validationParams - requiredPermission(s), resourceValue
+   * @returns {Object|null} An invalid result, or null when the token covers it
+   */
+  refuseRequest(permissions, tokenResource, validationParams) {
+    const { requiredPermission, requiredPermissions, resourceValue } = validationParams;
+
+    if (requiredPermission && !permissions[requiredPermission]) {
+      return {
+        valid: false,
+        error: 'INSUFFICIENT_PERMISSIONS',
+        message: `Token does not have ${requiredPermission} permission`,
+        hasPermissions: permissions,
+        requiredPermission
+      };
+    }
+
+    for (const [perm, required] of Object.entries(requiredPermissions || {})) {
+      if (required && !permissions[perm]) {
+        return {
+          valid: false,
+          error: 'INSUFFICIENT_PERMISSIONS',
+          message: `Token does not have required permission: ${perm}`,
+          hasPermissions: permissions,
+          requiredPermissions
+        };
+      }
+    }
+
+    if (resourceValue && !this.matchesResource(resourceValue, tokenResource)) {
+      return {
+        valid: false,
+        error: 'RESOURCE_MISMATCH',
+        message: 'Token resource does not match requested resource',
+        tokenResource,
+        requestedResource: resourceValue
+      };
+    }
+
+    return null;
   }
 
   /**

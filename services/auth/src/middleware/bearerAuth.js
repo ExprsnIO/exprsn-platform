@@ -33,7 +33,11 @@ async function resolveBearerIdentity(req, res, next) {
     if (!match) return next();
 
     const bearerTokenId = match[1].trim();
-    const result = await caTokenService.validateToken(bearerTokenId, {});
+    // Match the token's resource to this route, so a token scoped elsewhere
+    // (a file share link, say) does not sign its holder in as its owner.
+    const result = await caTokenService.validateToken(bearerTokenId, {
+      resourceValue: `${req.baseUrl || ''}${req.path}`
+    });
     if (!result || !result.valid) return next();
 
     // The token's data carries the auth user id/email (see tokenService.generateToken).

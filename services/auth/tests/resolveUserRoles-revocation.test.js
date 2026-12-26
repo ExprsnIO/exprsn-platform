@@ -106,6 +106,19 @@ describe('resolveUserRoles — revoked/expired bindings never enter a token', ()
     expect(roles).not.toContain('admin');
   });
 
+  it.each([
+    ['a role owned by an organization', { slug: 'admin', name: 'Admin', organizationId: 'org-1' }],
+    ['an organization role named like the super-admin', { slug: 'ops', name: 'Super Admin', organizationId: 'org-1' }],
+    ['a global role bound within an organization', { ...SUPER_ADMIN, UserRole: { organizationId: 'org-1' } }]
+  ])("does NOT emit 'admin' for %s", async (_what, role) => {
+    const roles = await resolveUserRoles(fakeUserWithBindings([
+      { role, status: 'active', expiresAt: null },
+      { role: MEMBER, status: 'active', expiresAt: null }
+    ]));
+    expect(roles).toContain('member');
+    for (const slug of ['admin', 'system_admin', 'super-admin']) expect(roles).not.toContain(slug);
+  });
+
   it('returns [] for a user without the association mixin (defensive)', async () => {
     expect(await resolveUserRoles({ id: 'x' })).toEqual([]);
     expect(await resolveUserRoles(null)).toEqual([]);

@@ -231,7 +231,7 @@ flowchart TB
     <tr><td>Server → client</td><td><code>audit:logged</code></td><td>Audit entry, broadcast to <code>user:{userId}</code></td></tr>
   </tbody>
 </table>
-<p>Connections auto-join their <code>user:{userId}</code> room. Session middleware applies; unauthenticated sockets are allowed but flagged <code>socket.authenticated = false</code> and checked by handlers.</p>
+<p>Connections auto-join their <code>user:{userId}</code> room. The handshake must carry a CA bearer in <code>auth.token</code> that belongs to a platform admin; every other connection is refused.</p>
 
 <h2 id="auth">Authentication &amp; middleware</h2>
 <table>

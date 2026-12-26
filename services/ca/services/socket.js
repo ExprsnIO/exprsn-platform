@@ -5,6 +5,8 @@
  * ═══════════════════════════════════════════════════════════
  */
 
+const { authenticateSocket } = require('@exprsn/shared/middleware/socketAuth');
+const { isAdminToken } = require('@exprsn/shared/middleware/platformAdminGuard');
 const logger = require('../utils/logger');
 
 class SocketService {
@@ -19,7 +21,7 @@ class SocketService {
    * Kept for backwards compatibility when running this service as its own
    * process. In platform/module mode use attach() with an existing namespace.
    */
-  initialize(server, sessionMiddleware) {
+  initialize(server) {
     const socketIo = require('socket.io');
 
     const io = socketIo(server, {
@@ -32,7 +34,7 @@ class SocketService {
       transports: ['websocket', 'polling']
     });
 
-    this.attach(io, sessionMiddleware);
+    this.attach(io);
   }
 
   /**
@@ -41,42 +43,27 @@ class SocketService {
    * platform: accepts a namespace (e.g. io.of('/ca')) created by the unified
    * gateway instead of creating its own `new Server(server)`.
    *
+   * Every connection must present a CA bearer (handshake `auth.token` or an
+   * Authorization header) belonging to a platform admin. The events here carry
+   * certificate, token and directory activity for the whole platform, so no
+   * handler or broadcast may reach any other socket.
+   *
    * @param {import('socket.io').Server|import('socket.io').Namespace} target
-   * @param {Function} sessionMiddleware Express session middleware (optional)
    */
-  attach(target, sessionMiddleware) {
+  attach(target) {
     this.io = target;
 
-    // Wrap session middleware for socket.io
-    const wrap = middleware => (socket, next) => middleware(socket.request, {}, next);
-
-    // Use session middleware (when provided)
-    if (sessionMiddleware) {
-      this.io.use(wrap(sessionMiddleware));
-    }
-
-    // Authentication middleware
+    this.io.use(authenticateSocket({ requiredPermissions: ['read'] }));
     this.io.use((socket, next) => {
-      const session = socket.request.session;
-
-      if (!session || !session.user) {
-        logger.warn('Socket connection without authentication', {
+      if (!socket.userId || !isAdminToken(socket.tokenData)) {
+        logger.warn('Socket connection refused: not a platform admin', {
           socketId: socket.id,
-          address: socket.handshake.address
+          userId: socket.userId
         });
-        // Allow connection but mark as unauthenticated
-        socket.authenticated = false;
-        socket.user = null;
-      } else {
-        socket.authenticated = true;
-        socket.user = session.user;
-        logger.info('Socket authenticated', {
-          socketId: socket.id,
-          userId: socket.user.id
-        });
+        return next(new Error('FORBIDDEN'));
       }
-
-      next();
+      socket.user = { id: socket.userId, email: socket.tokenData.email };
+      return next();
     });
 
     // Handle connections
@@ -91,32 +78,25 @@ class SocketService {
    * Handle new socket connection
    */
   handleConnection(socket) {
-    const userId = socket.user?.id;
+    const userId = socket.user.id;
 
-    if (userId) {
-      // Track authenticated connection
-      if (!this.connectedClients.has(userId)) {
-        this.connectedClients.set(userId, new Set());
-      }
-      this.connectedClients.get(userId).add(socket.id);
-
-      // Join user's personal room
-      socket.join(`user:${userId}`);
-
-      logger.info('Client connected', {
-        socketId: socket.id,
-        userId,
-        totalConnections: this.connectedClients.get(userId).size
-      });
-    } else {
-      logger.info('Anonymous client connected', {
-        socketId: socket.id
-      });
+    if (!this.connectedClients.has(userId)) {
+      this.connectedClients.set(userId, new Set());
     }
+    this.connectedClients.get(userId).add(socket.id);
+
+    // Join user's personal room
+    socket.join(`user:${userId}`);
+
+    logger.info('Client connected', {
+      socketId: socket.id,
+      userId,
+      totalConnections: this.connectedClients.get(userId).size
+    });
 
     // Handle disconnection
     socket.on('disconnect', () => {
-      if (userId && this.connectedClients.has(userId)) {
+      if (this.connectedClients.has(userId)) {
         this.connectedClients.get(userId).delete(socket.id);
 
         if (this.connectedClients.get(userId).size === 0) {
@@ -175,13 +155,11 @@ class SocketService {
 
     // Dashboard events
     socket.on('dashboard:subscribe', () => {
-      if (socket.user) {
-        socket.join(`dashboard:${socket.user.id}`);
-        logger.debug('Socket subscribed to dashboard', {
-          socketId: socket.id,
-          userId: socket.user.id
-        });
-      }
+      socket.join(`dashboard:${socket.user.id}`);
+      logger.debug('Socket subscribed to dashboard', {
+        socketId: socket.id,
+        userId: socket.user.id
+      });
     });
 
     // Ping/pong for connection monitoring
@@ -206,7 +184,7 @@ class SocketService {
   }
 
   /**
-   * Emit event to all authenticated users
+   * Emit event to every connected (platform-admin) socket
    */
   emitToAll(event, data) {
     if (!this.io) return;

@@ -14,7 +14,8 @@ const socketService = require('../services/socket');
 
 const TOKENS = {
   'admin-token': { userId: 'admin-1', email: 'admin@example.test' },
-  'user-token': { userId: 'user-1', email: 'user@example.test' }
+  'role-token': { userId: 'admin-2', email: 'other@example.test', roles: ['admin'] },
+  'user-token': { userId: 'user-1', email: 'user@example.test', roles: ['org-admin'] }
 };
 
 describe('/ca socket namespace access', () => {
@@ -59,12 +60,13 @@ describe('/ca socket namespace access', () => {
   });
 
   test.each([
-    ['auth.token', { auth: { token: 'admin-token' } }],
-    ['the Authorization header', { extraHeaders: { Authorization: 'Bearer admin-token' } }]
-  ])('admits a platform admin through %s', async (_how, options) => {
+    ['an allowlisted email in auth.token', { auth: { token: 'admin-token' } }, 'admin-1'],
+    ['an allowlisted email in the Authorization header', { extraHeaders: { Authorization: 'Bearer admin-token' } }, 'admin-1'],
+    ['the admin role', { auth: { token: 'role-token' } }, 'admin-2']
+  ])('admits a platform admin with %s', async (_how, options, userId) => {
     const { error } = await connect(options);
     expect(error).toBeUndefined();
-    expect(socketService.isUserConnected('admin-1')).toBe(true);
+    expect(socketService.isUserConnected(userId)).toBe(true);
   });
 
   test('broadcasts and room events reach the admin and not a refused socket', async () => {

@@ -175,6 +175,14 @@ async function revokeToken(tokenId, reason = 'User logout') {
   }
 }
 
+// Role names that modules read as "platform administrator" from data.roles.
+const PLATFORM_ADMIN_ROLE_SLUGS = ['admin', 'system_admin', 'super-admin'];
+
+/** A role that is not owned by an organization, bound to the user globally. */
+function isGlobalRole(role) {
+  return !role.organizationId && !(role.UserRole && role.UserRole.organizationId);
+}
+
 /**
  * Resolve a user's RBAC roles into a normalized array carried in the CA token
  * data AND surfaced on the session user object (login/remint/me), so the same
@@ -210,9 +218,18 @@ async function resolveUserRoles(user) {
         }
       }
     })) || [];
-    const slugs = userRoles.map(r => r.slug).filter(Boolean);
-    const names = userRoles.map(r => r.name).filter(Boolean);
-    const roles = new Set(slugs);
+    // SECURITY: slugs are unique per organization, and organization admins can
+    // create roles, so an organization's own 'admin' role must not reach a token
+    // as the platform one.
+    const globalRoles = userRoles.filter(isGlobalRole);
+    const slugs = globalRoles.map(r => r.slug).filter(Boolean);
+    const names = globalRoles.map(r => r.name).filter(Boolean);
+    const roles = new Set(
+      userRoles
+        .filter(r => isGlobalRole(r) || !PLATFORM_ADMIN_ROLE_SLUGS.includes(r.slug))
+        .map(r => r.slug)
+        .filter(Boolean)
+    );
     // The platform super-admin role IS the platform administrator.
     if (slugs.includes('super-admin') || names.includes('Super Admin')) {
       roles.add('admin');

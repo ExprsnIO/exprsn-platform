@@ -7,7 +7,7 @@
  * with both PostgreSQL and SQLite using the migration helper utilities.
  *
  * Copy this pattern to your actual migrations in:
- * src/exprsn-{service}/migrations/
+ * legacy/exprsn-{service}/migrations/
  */
 
 const {

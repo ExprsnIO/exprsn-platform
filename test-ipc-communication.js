@@ -15,7 +15,7 @@
 require('dotenv').config();
 const io = require('socket.io-client');
 const axios = require('axios');
-const { createLogger } = require('./src/shared');
+const { createLogger } = require('./legacy/shared');
 
 const logger = createLogger('ipc-test');
 

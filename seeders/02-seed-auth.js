@@ -29,7 +29,7 @@ async function seed() {
     await sequelize.authenticate();
     console.log('  Connected to exprsn_auth database');
 
-    const modelsPath = path.join(__dirname, '../src/exprsn-auth/models');
+    const modelsPath = path.join(__dirname, '../legacy/exprsn-auth/models');
     const db = require(modelsPath);
 
     const { Session, SSOProvider, LoginAttempt, MFAToken } = db;

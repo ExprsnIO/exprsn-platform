@@ -85,7 +85,7 @@ async function uninstall(options) {
     spinner.text = 'Removing dependencies...';
     spinner.start();
     try {
-      execSync('rm -rf node_modules src/*/node_modules', { cwd: EXPRSN_ROOT });
+      execSync('rm -rf node_modules src/*/node_modules legacy/*/node_modules', { cwd: EXPRSN_ROOT });
       spinner.succeed('Dependencies removed');
     } catch {
       spinner.warn('Could not remove dependencies');

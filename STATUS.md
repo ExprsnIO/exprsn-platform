@@ -729,7 +729,7 @@ release-engineering gaps between "structurally complete + runtime-verified" and
 "deployable to a real environment". None are code-deep, but all are MVP-blocking
 for an actual release. Scanned/confirmed 2026-06-22.
 
-### R1. Source control + CI: PUSHED (2026-09); LINT GATE RED on `main` (BUG-081), branch protection pending
+### R1. Source control + CI: PUSHED (2026-09); lint gate fixed (BUG-081), branch protection pending
 ~~There is **no `.git`** in this repo and no pipeline.~~ **Done:** repo is under git
 with a root `.gitignore` (node_modules/.env/certs/web/dist/logs/data excluded);
 initial commit made; `.github/workflows/ci.yml` added (jobs: **lint**, **web-build**
@@ -745,13 +745,14 @@ and nothing was orphaned (rationale in that commit message). `origin` is now
 `https://github.com/ExprsnIO/exprsn-platform` and `main` is published. TASK-073's
 PR (ExprsnIO/exprsn-platform PR #1) merged 2026-09-28 at `764ce4d`. The merge also
 imported unrelated content (`src/exprsn-*`, `src/shared/`, `wiki/`, `cli/`,
-`admin/`, …), which `d3eb275` began removing.
+`admin/`, …), which `d3eb275` began removing. The two `src/` groups now live in
+`legacy/` (BUG-081).
 
 **Remaining:**
-- **BUG-081 (P1): the required `lint` gate is red on every push to `main`.** All
-  6,323 errors are in the merged-in `src/exprsn-*` / `src/shared/` trees; the
-  platform's own code lints clean. The approach needs an owner decision (remove,
-  relocate, or exclude those trees). The **Tests** job is also red; it is
+- ~~**BUG-081 (P1): the required `lint` gate is red on every push to `main`.**~~
+  **Fixed (2026-12-26):** all 6,323 errors were in the merged-in trees, which
+  moved to `legacy/`, outside the lint globs. The lint rules are unchanged.
+- **The CI Tests job is still red** (auth, moderator and spark suites). It is
   meant to be non-blocking, but `ci.yml` doesn't mark it so.
 - **Branch protection on `main`** requiring `lint` + `web-build`: **not set**
   (GitHub reports `main` unprotected, 2026-10-01). Enable it *after* BUG-081

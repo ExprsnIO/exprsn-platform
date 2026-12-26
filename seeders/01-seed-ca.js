@@ -25,7 +25,7 @@ const sequelize = new Sequelize(
 
 // Load models
 const models = {};
-const modelsPath = path.join(__dirname, '../src/exprsn-ca/models');
+const modelsPath = path.join(__dirname, '../legacy/exprsn-ca/models');
 const fs = require('fs');
 
 // Initialize models

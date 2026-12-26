@@ -12,26 +12,26 @@ const ora = require('ora');
 const EXPRSN_ROOT = path.resolve(__dirname, '../..');
 
 const SERVICES = {
-  ca: { name: 'Certificate Authority', port: 3000, path: 'src/exprsn-ca' },
-  setup: { name: 'Setup & Management', port: 3015, path: 'src/exprsn-setup' },
-  auth: { name: 'Authentication', port: 3001, path: 'src/exprsn-auth' },
-  spark: { name: 'Messaging', port: 3002, path: 'src/exprsn-spark' },
-  timeline: { name: 'Social Timeline', port: 3004, path: 'src/exprsn-timeline' },
-  prefetch: { name: 'Timeline Prefetch', port: 3005, path: 'src/exprsn-prefetch' },
-  moderator: { name: 'Content Moderation', port: 3006, path: 'src/exprsn-moderator' },
-  filevault: { name: 'File Storage', port: 3007, path: 'src/exprsn-filevault' },
-  gallery: { name: 'Media Gallery', port: 3008, path: 'src/exprsn-gallery' },
-  live: { name: 'Live Streaming', port: 3009, path: 'src/exprsn-live' },
-  bridge: { name: 'API Gateway', port: 3010, path: 'src/exprsn-bridge' },
-  nexus: { name: 'Groups & Events', port: 3011, path: 'src/exprsn-nexus' },
-  pulse: { name: 'Analytics', port: 3012, path: 'src/exprsn-pulse' },
-  vault: { name: 'Secrets Management', port: 3013, path: 'src/exprsn-vault' },
-  herald: { name: 'Notifications', port: 3014, path: 'src/exprsn-herald' },
-  svr: { name: 'Business Hub', port: 5001, path: 'src/exprsn-svr' },
-  workflow: { name: 'Workflow Automation', port: 3017, path: 'src/exprsn-workflow' },
-  payments: { name: 'Payments', port: 3018, path: 'src/exprsn-payments' },
-  atlas: { name: 'Geospatial', port: 3019, path: 'src/exprsn-atlas' },
-  bluesky: { name: 'Bluesky Integration', port: 3020, path: 'src/exprsn-bluesky' }
+  ca: { name: 'Certificate Authority', port: 3000, path: 'legacy/exprsn-ca' },
+  setup: { name: 'Setup & Management', port: 3015, path: 'legacy/exprsn-setup' },
+  auth: { name: 'Authentication', port: 3001, path: 'legacy/exprsn-auth' },
+  spark: { name: 'Messaging', port: 3002, path: 'legacy/exprsn-spark' },
+  timeline: { name: 'Social Timeline', port: 3004, path: 'legacy/exprsn-timeline' },
+  prefetch: { name: 'Timeline Prefetch', port: 3005, path: 'legacy/exprsn-prefetch' },
+  moderator: { name: 'Content Moderation', port: 3006, path: 'legacy/exprsn-moderator' },
+  filevault: { name: 'File Storage', port: 3007, path: 'legacy/exprsn-filevault' },
+  gallery: { name: 'Media Gallery', port: 3008, path: 'legacy/exprsn-gallery' },
+  live: { name: 'Live Streaming', port: 3009, path: 'legacy/exprsn-live' },
+  bridge: { name: 'API Gateway', port: 3010, path: 'legacy/exprsn-bridge' },
+  nexus: { name: 'Groups & Events', port: 3011, path: 'legacy/exprsn-nexus' },
+  pulse: { name: 'Analytics', port: 3012, path: 'legacy/exprsn-pulse' },
+  vault: { name: 'Secrets Management', port: 3013, path: 'legacy/exprsn-vault' },
+  herald: { name: 'Notifications', port: 3014, path: 'legacy/exprsn-herald' },
+  svr: { name: 'Business Hub', port: 5001, path: 'legacy/exprsn-svr' },
+  workflow: { name: 'Workflow Automation', port: 3017, path: 'legacy/exprsn-workflow' },
+  payments: { name: 'Payments', port: 3018, path: 'legacy/exprsn-payments' },
+  atlas: { name: 'Geospatial', port: 3019, path: 'legacy/exprsn-atlas' },
+  bluesky: { name: 'Bluesky Integration', port: 3020, path: 'legacy/exprsn-bluesky' }
 };
 
 function checkPort(port) {

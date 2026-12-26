@@ -224,7 +224,7 @@ npm run dev:auth
 npm run migrate:all
 
 # Run migrations for specific service
-cd src/exprsn-auth
+cd legacy/exprsn-auth
 npx sequelize-cli db:migrate
 
 # Rollback migration
@@ -244,7 +244,7 @@ npm run health
 npm run health:watch
 
 # View logs
-tail -f src/exprsn-ca/logs/combined.log
+tail -f legacy/exprsn-ca/logs/combined.log
 ```
 
 ### System Reset
@@ -321,7 +321,7 @@ PORT=3100 npm run start:ca
 
 **Solution**:
 1. CA must start first
-2. Check CA logs: `tail -f src/exprsn-ca/logs/combined.log`
+2. Check CA logs: `tail -f legacy/exprsn-ca/logs/combined.log`
 3. Verify database created: `psql -l | grep exprsn_ca`
 4. Restart: `npm run start:ca`
 
@@ -381,7 +381,7 @@ git push origin feature/my-new-feature
 npm run test:all
 
 # Specific service
-cd src/exprsn-timeline
+cd legacy/exprsn-timeline
 npm test
 
 # With coverage

@@ -116,7 +116,7 @@ Stream to unlimited platforms simultaneously with independent health monitoring 
 ## File Structure
 
 ```
-src/exprsn-live/
+services/live/
 ├── src/
 │   ├── services/
 │   │   ├── simulcast.js          # NEW - FFmpeg simulcast manager

@@ -479,24 +479,24 @@ const runningProcesses = new Map();
 
 // Service definitions
 const SERVICE_DEFINITIONS = {
-  ca: { name: 'Certificate Authority', port: 3000, path: 'src/exprsn-ca/index.js', critical: true },
-  setup: { name: 'Setup & Management', port: 3015, path: 'src/exprsn-setup/src/index.js', critical: false },
-  auth: { name: 'Authentication', port: 3001, path: 'src/exprsn-auth/src/index.js', critical: false },
-  spark: { name: 'Messaging', port: 3002, path: 'src/exprsn-spark/src/index.js', critical: false },
-  timeline: { name: 'Social Feed', port: 3004, path: 'src/exprsn-timeline/src/index.js', critical: false },
-  prefetch: { name: 'Timeline Prefetch', port: 3005, path: 'src/exprsn-prefetch/src/index.js', critical: false },
-  moderator: { name: 'Content Moderation', port: 3006, path: 'src/exprsn-moderator/src/index.js', critical: false },
-  filevault: { name: 'File Storage', port: 3007, path: 'src/exprsn-filevault/src/index.js', critical: false },
-  gallery: { name: 'Media Galleries', port: 3008, path: 'src/exprsn-gallery/src/index.js', critical: false },
-  live: { name: 'Live Streaming', port: 3009, path: 'src/exprsn-live/src/index.js', critical: false },
-  bridge: { name: 'API Gateway', port: 3010, path: 'src/exprsn-bridge/src/index.js', critical: false },
-  nexus: { name: 'Groups & Events', port: 3011, path: 'src/exprsn-nexus/src/index.js', critical: false },
-  pulse: { name: 'Analytics', port: 3012, path: 'src/exprsn-pulse/src/index.js', critical: false },
-  vault: { name: 'Secrets Management', port: 3013, path: 'src/exprsn-vault/src/index.js', critical: false },
-  herald: { name: 'Notifications', port: 3014, path: 'src/exprsn-herald/src/index.js', critical: false },
-  workflow: { name: 'Workflow Automation', port: 3017, path: 'src/exprsn-workflow/src/index.js', critical: false },
-  forge: { name: 'Business Platform', port: 3016, path: 'src/exprsn-forge/src/index.js', critical: false },
-  svr: { name: 'Dynamic Page Server', port: 5001, path: 'src/exprsn-svr/index.js', critical: false }
+  ca: { name: 'Certificate Authority', port: 3000, path: 'legacy/exprsn-ca/index.js', critical: true },
+  setup: { name: 'Setup & Management', port: 3015, path: 'legacy/exprsn-setup/src/index.js', critical: false },
+  auth: { name: 'Authentication', port: 3001, path: 'legacy/exprsn-auth/src/index.js', critical: false },
+  spark: { name: 'Messaging', port: 3002, path: 'legacy/exprsn-spark/src/index.js', critical: false },
+  timeline: { name: 'Social Feed', port: 3004, path: 'legacy/exprsn-timeline/src/index.js', critical: false },
+  prefetch: { name: 'Timeline Prefetch', port: 3005, path: 'legacy/exprsn-prefetch/src/index.js', critical: false },
+  moderator: { name: 'Content Moderation', port: 3006, path: 'legacy/exprsn-moderator/src/index.js', critical: false },
+  filevault: { name: 'File Storage', port: 3007, path: 'legacy/exprsn-filevault/src/index.js', critical: false },
+  gallery: { name: 'Media Galleries', port: 3008, path: 'legacy/exprsn-gallery/src/index.js', critical: false },
+  live: { name: 'Live Streaming', port: 3009, path: 'legacy/exprsn-live/src/index.js', critical: false },
+  bridge: { name: 'API Gateway', port: 3010, path: 'legacy/exprsn-bridge/src/index.js', critical: false },
+  nexus: { name: 'Groups & Events', port: 3011, path: 'legacy/exprsn-nexus/src/index.js', critical: false },
+  pulse: { name: 'Analytics', port: 3012, path: 'legacy/exprsn-pulse/src/index.js', critical: false },
+  vault: { name: 'Secrets Management', port: 3013, path: 'legacy/exprsn-vault/src/index.js', critical: false },
+  herald: { name: 'Notifications', port: 3014, path: 'legacy/exprsn-herald/src/index.js', critical: false },
+  workflow: { name: 'Workflow Automation', port: 3017, path: 'legacy/exprsn-workflow/src/index.js', critical: false },
+  forge: { name: 'Business Platform', port: 3016, path: 'legacy/exprsn-forge/src/index.js', critical: false },
+  svr: { name: 'Dynamic Page Server', port: 5001, path: 'legacy/exprsn-svr/index.js', critical: false }
 };
 
 /**

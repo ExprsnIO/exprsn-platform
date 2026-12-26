@@ -437,7 +437,7 @@ CREATE TABLE crm_contacts (
 
 ### Running Locally
 ```bash
-cd src/exprsn-svr
+cd legacy/exprsn-svr
 npm install
 
 # Run migrations
@@ -455,7 +455,7 @@ npm run dev
 
 ### Building Frontend
 ```bash
-cd src/exprsn-svr/lowcode/frontend
+cd legacy/exprsn-svr/lowcode/frontend
 npm install
 npm run build
 ```
@@ -465,7 +465,7 @@ npm run build
 ## Testing
 
 ```bash
-cd src/exprsn-svr
+cd legacy/exprsn-svr
 npm test
 ```
 
@@ -507,6 +507,6 @@ node scripts/migrate-forge-to-svr.js
 ## Support
 
 For Business Hub issues:
-- **Logs**: `src/exprsn-svr/logs/`
+- **Logs**: `legacy/exprsn-svr/logs/`
 - **Issues**: [GitHub Issues](https://github.com/ExprsnIO/Exprsn/issues)
 - **Documentation**: This wiki + `/lowcode/docs`

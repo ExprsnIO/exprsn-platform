@@ -341,7 +341,7 @@ curl -X POST http://localhost:3000/api/certificates/renew \
 
 ### Running Locally
 ```bash
-cd src/exprsn-ca
+cd legacy/exprsn-ca
 npm install
 npm run migrate
 npm run seed
@@ -384,6 +384,6 @@ node scripts/generate-test-cert.js
 ## Support
 
 For CA-specific issues:
-- Check logs: `src/exprsn-ca/logs/`
+- Check logs: `legacy/exprsn-ca/logs/`
 - Open issue: [GitHub Issues](https://github.com/ExprsnIO/Exprsn/issues)
 - Review: [OCSP RFC 6960](https://tools.ietf.org/html/rfc6960)

@@ -396,7 +396,7 @@ BRIDGE_SERVICE_URL=http://localhost:3003
 Run migrations to create the token management tables:
 
 ```bash
-cd src/exprsn-vault
+cd services/vault
 npx sequelize-cli db:migrate
 ```
 

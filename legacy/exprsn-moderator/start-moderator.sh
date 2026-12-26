@@ -244,7 +244,7 @@ else
     log_warning "CA service is not running"
     log_info "Attempting to start CA service..."
 
-    cd "$ROOT_DIR/src/exprsn-ca"
+    cd "$ROOT_DIR/legacy/exprsn-ca"
 
     # Check if CA has .env
     if [ ! -f ".env" ]; then
@@ -266,7 +266,7 @@ else
     else
         log_error "Failed to start CA service"
         log_info "Please start it manually:"
-        log_info "  cd $ROOT_DIR/src/exprsn-ca && npm run dev"
+        log_info "  cd $ROOT_DIR/legacy/exprsn-ca && npm run dev"
     fi
 fi
 
@@ -287,7 +287,7 @@ if check_port $HERALD_PORT "Herald Service"; then
 else
     log_warning "Herald service is not running (notifications will be disabled)"
     log_info "To enable notifications, start Herald service:"
-    log_info "  cd $ROOT_DIR/src/exprsn-herald && npm run dev"
+    log_info "  cd $ROOT_DIR/legacy/exprsn-herald && npm run dev"
 fi
 
 echo

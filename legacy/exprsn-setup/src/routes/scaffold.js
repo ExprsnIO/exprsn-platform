@@ -225,7 +225,7 @@ router.get('/validate-name/:serviceName', async (req, res) => {
 
     // Check if directory exists
     const projectRoot = path.resolve(__dirname, '../../../..');
-    const servicePath = path.join(projectRoot, 'src', serviceName);
+    const servicePath = path.join(projectRoot, 'legacy', serviceName);
 
     try {
       await fs.access(servicePath);

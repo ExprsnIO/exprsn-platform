@@ -454,7 +454,7 @@ const workflowTemplates = {
 
 // Create template files
 console.log('Creating Nexus templates...');
-const nexusDir = path.join(__dirname, '..', 'src', 'exprsn-nexus', 'views');
+const nexusDir = path.join(__dirname, '..', 'legacy', 'exprsn-nexus', 'views');
 Object.keys(nexusTemplates).forEach(template => {
   const filePath = path.join(nexusDir, template === 'nav' ? 'partials/nav.ejs' : `${template}.ejs`);
   fs.writeFileSync(filePath, nexusTemplates[template], 'utf8');
@@ -462,7 +462,7 @@ Object.keys(nexusTemplates).forEach(template => {
 });
 
 console.log('\nCreating Workflow templates...');
-const workflowDir = path.join(__dirname, '..', 'src', 'exprsn-workflow', 'views');
+const workflowDir = path.join(__dirname, '..', 'legacy', 'exprsn-workflow', 'views');
 Object.keys(workflowTemplates).forEach(template => {
   const filePath = path.join(workflowDir, template === 'nav' ? 'partials/nav.ejs' : `${template}.ejs`);
   fs.writeFileSync(filePath, workflowTemplates[template], 'utf8');

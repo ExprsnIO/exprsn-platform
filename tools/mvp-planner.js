@@ -18,7 +18,7 @@ const chalk = require('chalk');
 const ora = require('ora');
 const fs = require('fs').promises;
 const path = require('path');
-const { createAIOrchestrator, createAgentOrchestrator } = require('../src/shared/ai-integration');
+const { createAIOrchestrator, createAgentOrchestrator } = require('../legacy/shared/ai-integration');
 
 program
   .name('mvp-planner')

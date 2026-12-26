@@ -229,7 +229,7 @@ const testGitSetup = async () => {
       console.log('✓ All tests passed!');
       console.log('\nGit/CI/CD setup is ready to use.');
       console.log('\nNext step: Run initialization script');
-      console.log('  node src/exprsn-svr/lowcode/scripts/init-git-setup.js');
+      console.log('  node legacy/exprsn-svr/lowcode/scripts/init-git-setup.js');
     } else {
       console.log('⚠ Some tests failed. Please review the output above.');
       if (loadedCount < gitSetupModels.length) {

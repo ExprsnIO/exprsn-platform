@@ -730,7 +730,7 @@ async function saveConfig(serviceId, config, options = {}) {
   }
 
   const projectRoot = path.resolve(__dirname, '../../../..');
-  const servicePath = path.join(projectRoot, 'src', serviceId);
+  const servicePath = path.join(projectRoot, 'legacy', serviceId);
   const envPath = path.join(servicePath, '.env');
 
   // Ensure service directory exists
@@ -781,7 +781,7 @@ async function saveConfig(serviceId, config, options = {}) {
  */
 async function loadConfig(serviceId) {
   const projectRoot = path.resolve(__dirname, '../../../..');
-  const envPath = path.join(projectRoot, 'src', serviceId, '.env');
+  const envPath = path.join(projectRoot, 'legacy', serviceId, '.env');
 
   try {
     const content = await fs.readFile(envPath, 'utf8');

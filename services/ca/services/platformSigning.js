@@ -20,9 +20,10 @@ let cachedId = null;
 let inflight = null;
 
 async function provision() {
-  // Reuse an existing, still-valid signing cert if present.
+  // Reuse an existing, still-valid signing cert if present. Common names are
+  // caller-chosen, so only a system-owned certificate qualifies.
   const existing = await Certificate.findOne({
-    where: { commonName: SIGNING_CN, type: 'client', status: 'active' },
+    where: { commonName: SIGNING_CN, type: 'client', status: 'active', userId: null },
   });
   if (existing && existing.isValid()) {
     return existing.id;

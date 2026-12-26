@@ -32,7 +32,10 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm run web:install
+      # The build peaks at about Node's default 2 GB heap and can run out.
       - run: npm run web:build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
 
   # ── Stabilizing (non-required): per-module Jest suites ─────────────────────
   # Needs Postgres + Redis. auth's session suite is green; other module suites

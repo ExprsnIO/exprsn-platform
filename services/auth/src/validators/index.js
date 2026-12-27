@@ -5,6 +5,7 @@
  */
 
 const authValidators = require('./auth');
+const deviceValidators = require('./devices');
 
 /**
  * Validation middleware factory
@@ -47,6 +48,9 @@ function validate(schema, source = 'body') {
 module.exports = {
   // Auth validators
   ...authValidators,
+
+  // Device credential validators (FEAT-104)
+  ...deviceValidators,
 
   // Middleware factory
   validate

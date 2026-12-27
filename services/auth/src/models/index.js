@@ -44,6 +44,7 @@ const Session = require('./Session')(sequelize);
 const LdapConfig = require('./LdapConfig')(sequelize);
 const ProvisioningRun = require('./ProvisioningRun')(sequelize);
 const Invitation = require('./Invitation')(sequelize);
+const DeviceCredential = require('./DeviceCredential')(sequelize);
 
 // Store models in object for association
 const models = {
@@ -168,6 +169,22 @@ Session.belongsTo(User, {
   as: 'user'
 });
 
+// DeviceCredential relationships (FEAT-104 / ADR-0006). A device credential
+// dies with its user — ON DELETE CASCADE.
+User.hasMany(DeviceCredential, {
+  foreignKey: 'userId',
+  as: 'deviceCredentials',
+  onDelete: 'CASCADE',
+  onUpdate: 'CASCADE'
+});
+
+DeviceCredential.belongsTo(User, {
+  foreignKey: 'userId',
+  as: 'user',
+  onDelete: 'CASCADE',
+  onUpdate: 'CASCADE'
+});
+
 /**
  * ═══════════════════════════════════════════════════════════
  * Initialize System Data
@@ -208,5 +225,6 @@ module.exports = {
   LdapConfig,
   ProvisioningRun,
   Invitation,
+  DeviceCredential,
   initializeSystemData
 };

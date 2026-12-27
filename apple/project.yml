@@ -1,0 +1,138 @@
+# XcodeGen spec for the Exprsn Apple apps.
+#
+#   brew install xcodegen
+#   cd apple && xcodegen          # writes Exprsn.xcodeproj (not checked in)
+#
+# The project file is generated, so this spec is the source of truth: change
+# targets and build settings here, never in Xcode's project editor.
+name: Exprsn
+
+options:
+  bundleIdPrefix: io.exprsn
+  deploymentTarget:
+    iOS: "18.0"
+    macOS: "15.0"
+    watchOS: "11.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: true
+
+configFiles:
+  Debug: Config/Shared.xcconfig
+  Release: Config/Shared.xcconfig
+
+packages:
+  ExprsnKit:
+    path: Packages/ExprsnKit
+
+targets:
+  # iPhone + iPad. Carries the watch app inside it.
+  Exprsn:
+    type: application
+    platform: iOS
+    sources:
+      - Apps/iOS
+      - Apps/Shared
+    dependencies:
+      - package: ExprsnKit
+        product: ExprsnCore
+      - package: ExprsnKit
+        product: ExprsnDesign
+      - package: ExprsnKit
+        product: ExprsnUI
+      - target: ExprsnWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(EXPRSN_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+    info:
+      path: Apps/iOS/Info.plist
+      properties:
+        CFBundleDisplayName: Exprsn
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: Exprsn uses Face ID to sign you in without your password.
+        NSCameraUsageDescription: Exprsn uses the camera to scan the QR code that sets up an authenticator account.
+        # Lets a debug build reach the dev gateway on the loopback. Certificate
+        # trust is decided separately, in ServerTrust.swift.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    scheme:
+      testTargets:
+        - package: ExprsnKit/ExprsnCoreTests
+
+  # The Mac app: main window plus a menu bar extra.
+  ExprsnMac:
+    type: application
+    platform: macOS
+    sources:
+      - Apps/macOS
+      - Apps/Shared
+    dependencies:
+      - package: ExprsnKit
+        product: ExprsnCore
+      - package: ExprsnKit
+        product: ExprsnDesign
+      - package: ExprsnKit
+        product: ExprsnUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(EXPRSN_BUNDLE_ID)
+        PRODUCT_NAME: Exprsn
+        ENABLE_HARDENED_RUNTIME: YES
+    entitlements:
+      path: Apps/macOS/ExprsnMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+    info:
+      path: Apps/macOS/Info.plist
+      properties:
+        CFBundleDisplayName: Exprsn
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.utilities
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+    scheme: {}
+
+  # Apple Watch: mirrors the phone's codes. Never signs in.
+  ExprsnWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Apps/watchOS
+      - Apps/Shared
+    dependencies:
+      - package: ExprsnKit
+        product: ExprsnCore
+      - package: ExprsnKit
+        product: ExprsnDesign
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(EXPRSN_BUNDLE_ID).watchkitapp
+        PRODUCT_NAME: Exprsn
+    info:
+      path: Apps/watchOS/Info.plist
+      properties:
+        CFBundleDisplayName: Exprsn
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(EXPRSN_BUNDLE_ID)
+    scheme: {}

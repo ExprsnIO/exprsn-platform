@@ -135,4 +135,10 @@ public enum DeviceAuthMessage {
     public static func authenticate(deviceId: String, challenge: String) -> Data {
         Data("exprsn-device-auth:v1:\(deviceId):\(challenge)".utf8)
     }
+
+    /// Signed to prove the key still works when there is no server challenge.
+    /// The signature is discarded; the server accepts no message of this form.
+    public static func offlineUnlock(deviceId: String) -> Data {
+        Data("exprsn-device-offline-unlock:v1:\(deviceId)".utf8)
+    }
 }

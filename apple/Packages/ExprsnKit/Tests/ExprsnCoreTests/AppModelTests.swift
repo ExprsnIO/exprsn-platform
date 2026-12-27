@@ -409,6 +409,25 @@ struct BiometricSignInTests {
         #expect(model.errorMessage?.contains("settings changed") == true)
     }
 
+    @Test("Changed biometrics do not open the vault offline")
+    func keyInvalidatedOffline() async throws {
+        let harness = Harness()
+        _ = await harness.enrolledModel()
+        try OTPVault(secrets: harness.secrets).add(
+            OTPAccount(issuer: "GitHub", accountName: "octocat", secret: Data([1, 2, 3, 4]))
+        )
+        let model = harness.launch()
+
+        harness.server.isUnreachable = true
+        harness.authorizer.response = .keyRefused
+        await model.unlock()
+
+        #expect(model.phase == .signedOut)
+        #expect(model.enrollment == nil)
+        #expect(model.accounts.isEmpty)
+        #expect(model.errorMessage?.contains("settings changed") == true)
+    }
+
     @Test("An enrollment whose key is missing is ignored at launch")
     func missingKey() async throws {
         let harness = Harness()

@@ -288,6 +288,9 @@ public final class AppModel {
             let signer = try await self.authorizer.authorize(reason: "Sign in to Exprsn")
 
             guard let challenge else {
+                // The prompt alone accepts any face or fingerprint enrolled
+                // now. Only using the key fails if that set has changed.
+                _ = try signer.sign(DeviceAuthMessage.offlineUnlock(deviceId: enrollment.deviceId))
                 self.user = enrollment.user
                 self.connection = .offline
                 self.notice = offlineReason

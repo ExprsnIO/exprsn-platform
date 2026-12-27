@@ -311,7 +311,9 @@ extension Data {
 /// Stands in for Face ID and the Secure Enclave with a software key. The
 /// signatures are real; only the prompt is simulated.
 final class FakeAuthorizer: DeviceAuthorizing, @unchecked Sendable {
-    enum Response { case approve, cancel, invalidated }
+    /// `keyRefused` is what the hardware does after a biometric change: the
+    /// prompt succeeds, and only using the key fails.
+    enum Response { case approve, cancel, invalidated, keyRefused }
 
     private let lock = NSLock()
     private var key: P256.Signing.PrivateKey?
@@ -367,7 +369,7 @@ final class FakeAuthorizer: DeviceAuthorizing, @unchecked Sendable {
     func authorize(reason: String) async throws -> any AuthorizedSigner {
         let key = try prompt(reason)
         guard let key else { throw BiometricError.keyInvalidated }
-        return Signer(key: key)
+        return Signer(key: key, refuses: response == .keyRefused)
     }
 
     func confirmPresence(reason: String) async throws {
@@ -378,7 +380,7 @@ final class FakeAuthorizer: DeviceAuthorizing, @unchecked Sendable {
         try lock.withLock {
             _prompts.append(reason)
             switch _response {
-            case .approve: return key
+            case .approve, .keyRefused: return key
             case .cancel: throw BiometricError.cancelled
             case .invalidated: throw BiometricError.keyInvalidated
             }
@@ -395,9 +397,11 @@ final class FakeAuthorizer: DeviceAuthorizing, @unchecked Sendable {
 
     private struct Signer: AuthorizedSigner {
         let key: P256.Signing.PrivateKey
+        let refuses: Bool
 
         func sign(_ message: Data) throws -> Data {
-            try key.signature(for: message).derRepresentation
+            if refuses { throw BiometricError.keyInvalidated }
+            return try key.signature(for: message).derRepresentation
         }
     }
 }

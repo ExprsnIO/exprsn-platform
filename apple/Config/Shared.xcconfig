@@ -1,0 +1,18 @@
+// Build settings shared by every target and configuration.
+// Per-developer values (your signing team) go in Local.xcconfig, which is not
+// checked in. Copy Local.xcconfig.example to create it.
+
+#include? "Local.xcconfig"
+
+EXPRSN_BUNDLE_ID = io.exprsn.authenticator
+
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+
+CODE_SIGN_STYLE = Automatic
+
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor

@@ -1,0 +1,9 @@
+// Copy to Local.xcconfig (ignored by git) and fill in.
+//
+// Your Apple Developer team id. Find it at
+// https://developer.apple.com/account under Membership details, or run:
+//   security find-identity -v -p codesigning
+// and then, for the certificate it lists:
+//   security find-certificate -c "<certificate name>" -p | openssl x509 -noout -subject
+// The team id is the OU= value.
+DEVELOPMENT_TEAM = XXXXXXXXXX
